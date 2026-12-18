@@ -27,6 +27,13 @@ export default {
   "experience.details.show": "Show details",
   "experience.details.hide": "Hide details",
   "experience.stack": "Stack",
+  "experience.projects": "Projects",
+  "experience.total": "Total experience",
+  "experience.year": "year",
+  "experience.years": "years",
+  "experience.month": "month",
+  "experience.months": "months",
+  "experience.and": "&",
   "certificates.title": "Certificates",
   "certificates.subtitle":
     "Continuous learning in action. A showcase of my specialized certifications—benchmarks of my professional journey and technical rigor.",

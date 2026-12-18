@@ -238,10 +238,10 @@ input {
 }
 
 /* ── Experience details ─────────────────────────────────────────────────────
-   Every entry renders its description; data-exp-variant on #experience decides how it
-   is revealed. Hover rules only apply to devices that can hover; touch screens get the
-   toggle button instead. Keyboard users open an entry by focusing it (its company
-   link with the keyboard), and Escape dismisses it (data-dismissed). */
+   Every entry renders its description. With a mouse, hovering a role opens it in place
+   and fades the others; touch screens get a toggle button instead. Keyboard users open
+   an entry by focusing its company link, and Escape dismisses it (data-dismissed,
+   WCAG 1.4.13). */
 .exp-entry {
   transition: opacity 0.25s ease;
 }
@@ -267,115 +267,31 @@ input {
   rotate: 180deg;
 }
 
-/* E: always visible */
-[data-exp-variant="static"] .exp-details {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-/* A + B: the row grows in place */
-:is([data-exp-variant="expand"], [data-exp-variant="dim"])
-  .exp-entry:is(:has(:focus-visible), [data-open]):not([data-dismissed])
+.exp-entry:is(:has(:focus-visible), [data-open]):not([data-dismissed])
   .exp-details {
   grid-template-rows: 1fr;
   opacity: 1;
 }
-@media (hover: hover) {
-  :is([data-exp-variant="expand"], [data-exp-variant="dim"])
-    .exp-entry:hover:not([data-dismissed])
-    .exp-details {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-}
-
-/* B: the other roles fade while one is open */
-[data-exp-variant="dim"]
-  .exp-list:is(
+.exp-list:is(
     :has(:focus-visible):not(:has([data-dismissed])),
     :has(.exp-entry[data-open])
   )
   .exp-entry:not(:has(:focus-visible), [data-open]) {
   opacity: 0.35;
 }
+
 @media (hover: hover) {
-  [data-exp-variant="dim"]
-    .exp-list:has(.exp-entry:hover:not([data-dismissed]))
-    .exp-entry:not(:hover) {
+  .exp-entry:hover:not([data-dismissed]) .exp-details {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .exp-list:has(.exp-entry:hover:not([data-dismissed])) .exp-entry:not(:hover) {
     opacity: 0.35;
   }
 }
 
-/* C: a floating card that overlaps the row below, so nothing moves. It sits inside the
-   entry, so moving the pointer onto the card keeps it open. */
-[data-exp-variant="float"] .exp-details {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% - 0.75rem);
-  right: 0.5rem;
-  left: 0.5rem;
-  max-width: 36rem;
-  margin-inline: 0 auto;
-  grid-template-rows: 1fr;
-  padding: 0 1.25rem 1.25rem;
-  border: 1px solid var(--color-stone-300);
-  border-radius: 0.75rem;
-  background: var(--color-stone-50);
-  box-shadow: 0 20px 40px -16px rgb(28 25 23 / 0.35);
-  visibility: hidden;
-  translate: 0 -0.25rem;
-  transition:
-    opacity 0.2s ease,
-    translate 0.2s ease,
-    visibility 0s linear 0.2s;
-}
-.dark [data-exp-variant="float"] .exp-details {
-  border-color: var(--color-stone-700);
-  background: var(--color-stone-800);
-}
-[data-exp-variant="float"]
-  .exp-entry:is(:has(:focus-visible), [data-open]):not([data-dismissed]) {
-  z-index: 20;
-}
-[data-exp-variant="float"]
-  .exp-entry:is(:has(:focus-visible), [data-open]):not([data-dismissed])
-  .exp-details {
-  opacity: 1;
-  visibility: visible;
-  translate: 0 0;
-  transition-delay: 0s;
-}
-@media (hover: hover) {
-  [data-exp-variant="float"] .exp-entry:hover:not([data-dismissed]) {
-    z-index: 20;
-  }
-  [data-exp-variant="float"]
-    .exp-entry:hover:not([data-dismissed])
-    .exp-details {
-    opacity: 1;
-    visibility: visible;
-    translate: 0 0;
-    transition-delay: 0s;
-  }
-}
-
-/* D: only the button opens a role */
-[data-exp-variant="click"] .exp-toggle {
-  display: inline-flex;
-}
-[data-exp-variant="click"] .exp-entry[data-open] .exp-details {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-/* Touch screens can't hover: A, B and C fall back to the button. */
 @media (hover: none) {
-  :is(
-      [data-exp-variant="expand"],
-      [data-exp-variant="dim"],
-      [data-exp-variant="float"]
-    )
-    .exp-toggle {
+  .exp-toggle {
     display: inline-flex;
   }
 }

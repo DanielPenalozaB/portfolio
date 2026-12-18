@@ -17,13 +17,15 @@ const monthYear = new Intl.DateTimeFormat(locale, {
   timeZone: "UTC",
 });
 const format = (ym: string) => monthYear.format(new Date(`${ym}-01T00:00:00Z`));
-const period = `${format(entry.start)} — ${entry.end ? format(entry.end) : t("experience.present")}`;
+const periodOf = (range: { start: string; end?: string }) =>
+  `${format(range.start)} — ${range.end ? format(range.end) : t("experience.present")}`;
+const period = periodOf(entry);
 const detailsId = `experience-details-${index}`;
 ---
 
 <!--
   The details are always in the HTML (readable by search engines and screen readers);
-  how they are revealed depends on data-exp-variant on #experience (see global.css).
+  global.css reveals them on hover, keyboard focus or the touch toggle.
 -->
 <article class="exp-entry relative w-full px-2 py-4 md:p-6">
   <div class="flex w-full flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
@@ -83,16 +85,58 @@ const detailsId = `experience-details-${index}`;
       <p class="m-0! max-w-3xl pt-4 text-base leading-7 text-stone-600 md:text-lg md:leading-8 dark:text-stone-300">
         {entry.description[locale]}
       </p>
-      <ul
-        class="m-0! flex list-none! flex-wrap gap-2 p-0! pt-4!"
-        aria-label={t("experience.stack")}
-      >
-        {entry.tags.map((tag) => (
-          <li class="m-0! rounded-full border border-stone-300 px-3 py-0.5 text-sm text-stone-600 dark:border-stone-600 dark:text-stone-300">
-            {tag}
-          </li>
-        ))}
-      </ul>
+      {entry.projects ? (
+        <ol
+          class="m-0! ml-1.5! flex list-none! flex-col gap-6 border-l-2 border-stone-300 p-0! pt-6! dark:border-stone-700"
+          aria-label={t("experience.projects")}
+        >
+          {entry.projects.map((project) => (
+            <li class="relative m-0! pl-6">
+              <span
+                class:list={[
+                  "absolute top-2 -left-[7px] h-3 w-3 rounded-full border-2 border-[#52757A] dark:border-[#8fb3b9]",
+                  project.end
+                    ? "bg-stone-100 dark:bg-stone-900"
+                    : "bg-[#52757A] dark:bg-[#8fb3b9]",
+                ]}
+                aria-hidden="true"
+              />
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h4 class="m-0! text-lg! font-semibold text-stone-700! md:text-xl! dark:text-stone-200!">
+                  {project.name}
+                </h4>
+                <span class="text-sm font-medium text-stone-500 dark:text-stone-400">
+                  {periodOf(project)}
+                </span>
+              </div>
+              <p class="m-0! max-w-3xl pt-1 text-base leading-7 text-stone-600 dark:text-stone-300">
+                {project.description[locale]}
+              </p>
+              <ul
+                class="m-0! flex list-none! flex-wrap gap-2 p-0! pt-3!"
+                aria-label={t("experience.stack")}
+              >
+                {project.tags.map((tag) => (
+                  <li class="m-0! rounded-full border border-stone-300 px-3 py-0.5 text-sm text-stone-600 dark:border-stone-600 dark:text-stone-300">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ul
+          class="m-0! flex list-none! flex-wrap gap-2 p-0! pt-4!"
+          aria-label={t("experience.stack")}
+        >
+          {entry.tags.map((tag) => (
+            <li class="m-0! rounded-full border border-stone-300 px-3 py-0.5 text-sm text-stone-600 dark:border-stone-600 dark:text-stone-300">
+              {tag}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   </div>
 </article>
