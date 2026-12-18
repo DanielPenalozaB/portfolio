@@ -1,27 +1,52 @@
 ---
 import { EXPERIENCE } from "../data/experience";
 import { getLocaleFromUrl, useTranslations, type Locale } from "../i18n";
+import {
+  formatDuration,
+  totalMonths,
+  type DurationWords,
+} from "../utils/experience";
 import ExperienceEntry from "./ExperienceEntry.astro";
-import { DEFAULT_EXPERIENCE_VARIANT } from "../data/experienceVariants";
-import ExperienceVariantSwitcher from "./ExperienceVariantSwitcher.astro";
 
 const locale: Locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
+
+// Rendered at build time; the script below recomputes it in the browser so the
+// months stay right between deploys.
+const ranges = EXPERIENCE.map(({ start, end }) => ({ start, end }));
+const words: DurationWords = {
+  year: t("experience.year"),
+  years: t("experience.years"),
+  month: t("experience.month"),
+  months: t("experience.months"),
+  and: t("experience.and"),
+};
+const total = formatDuration(totalMonths(ranges), words);
 ---
 
 <section
   id="experience"
   aria-labelledby="experience-heading"
   class="flex flex-col items-center gap-16 px-10 py-40"
-  data-exp-variant={DEFAULT_EXPERIENCE_VARIANT}
 >
   <div class="flex w-full max-w-5xl flex-col gap-16">
-    <h2
-      id="experience-heading"
-      class="reveal dm-serif-display text-4xl font-bold text-stone-800! sm:text-5xl dark:text-stone-100!"
-    >
-      {t("experience.title")}
-    </h2>
+    <div class="reveal flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <h2
+        id="experience-heading"
+        class="dm-serif-display m-0! text-4xl font-bold text-stone-800! sm:text-5xl dark:text-stone-100!"
+      >
+        {t("experience.title")}
+      </h2>
+      <p
+        class="m-0! text-lg font-medium text-stone-500 sm:text-xl dark:text-stone-400"
+        data-exp-total
+        data-ranges={JSON.stringify(ranges)}
+        data-words={JSON.stringify(words)}
+      >
+        <span class="sr-only">{t("experience.total")}: </span>
+        <span data-exp-total-value>{total}</span>
+      </p>
+    </div>
     <div class="exp-list reveal reveal-delay-1 flex w-full flex-col divide-y-2 divide-stone-300 dark:divide-stone-700">
       {EXPERIENCE.map((entry, index) => (
         <ExperienceEntry entry={entry} index={index} />
@@ -30,10 +55,20 @@ const t = useTranslations(locale);
   </div>
 </section>
 
-<ExperienceVariantSwitcher />
-
 <script>
-  // Tap/click disclosure for touch screens and the "click" variant, plus Escape to dismiss
+  import { formatDuration, totalMonths } from "../utils/experience";
+
+  function updateTotal() {
+    const el = document.querySelector<HTMLElement>("[data-exp-total]");
+    const value = el?.querySelector("[data-exp-total-value]");
+    if (!el || !value) return;
+    value.textContent = formatDuration(
+      totalMonths(JSON.parse(el.dataset.ranges ?? "[]")),
+      JSON.parse(el.dataset.words ?? "{}"),
+    );
+  }
+
+  // Tap disclosure for touch screens, plus Escape to dismiss
   // a revealed description (WCAG 1.4.13: content on hover or focus must be dismissible).
   function setOpen(entry: HTMLElement, open: boolean) {
     const toggle = entry.querySelector<HTMLButtonElement>(".exp-toggle");
@@ -49,6 +84,7 @@ const t = useTranslations(locale);
   function initExperience() {
     const section = document.getElementById("experience");
     if (!section) return;
+    updateTotal();
 
     section.querySelectorAll<HTMLElement>(".exp-entry").forEach((entry) => {
       entry.querySelector(".exp-toggle")?.addEventListener("click", () => {

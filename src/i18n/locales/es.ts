@@ -27,6 +27,13 @@ export default {
   "experience.details.show": "Ver detalles",
   "experience.details.hide": "Ocultar detalles",
   "experience.stack": "Tecnologías",
+  "experience.projects": "Proyectos",
+  "experience.total": "Experiencia total",
+  "experience.year": "año",
+  "experience.years": "años",
+  "experience.month": "mes",
+  "experience.months": "meses",
+  "experience.and": "y",
   "certificates.title": "Certificados",
   "certificates.subtitle":
     "Aprendizaje continuo en acción. Una muestra de mis certificaciones especializadas—referentes de mi trayectoria profesional y rigor técnico.",

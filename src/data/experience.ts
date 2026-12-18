@@ -1,6 +1,17 @@
 // Source of truth: public/Daniel_Penaloza_CV.pdf. Keep both in sync.
 import type { Locale } from "../i18n";
 
+/** A client project inside a role, shown as a vertical timeline in the entry's details. */
+export interface ExperienceProject {
+  name: string;
+  /** "YYYY-MM" */
+  start: string;
+  /** "YYYY-MM"; omitted while the project is current. */
+  end?: string;
+  description: Record<Locale, string>;
+  tags: string[];
+}
+
 export interface ExperienceEntry {
   company: string;
   role: string;
@@ -10,6 +21,8 @@ export interface ExperienceEntry {
   end?: string;
   description: Record<Locale, string>;
   tags: string[];
+  /** Newest first. When present, the details show these instead of the tags. */
+  projects?: ExperienceProject[];
   logo: string;
   companyUrl: string;
 }
@@ -20,10 +33,31 @@ export const EXPERIENCE: ExperienceEntry[] = [
     role: "Semi Senior Advanced Web UI Developer",
     start: "2025-11",
     description: {
-      en: "Since September 2026 I've worked on REI's checkout, building cart and checkout features in Vue.js and fixing accessibility issues, like giving repeated cart controls unique labels and making sale prices make sense to screen readers. Before that I was on Disney projects, building Next.js interfaces and Hono backend routes and refining accessible UI with design in Figma.",
-      es: "Desde septiembre de 2026 trabajo en el checkout de REI: construyo funcionalidades del carrito y del pago con Vue.js y corrijo problemas de accesibilidad, como dar etiquetas únicas a los controles repetidos del carrito y hacer que los precios con descuento se entiendan con lectores de pantalla. Antes estuve en proyectos para Disney, con interfaces en Next.js, rutas de backend en Hono y UI accesible refinada con diseño en Figma.",
+      en: "Web UI developer on client teams, building accessible front ends for large consumer brands.",
+      es: "Desarrollador Web UI en equipos de clientes, construyendo frontends accesibles para grandes marcas de consumo.",
     },
-    tags: ["Vue.js", "Accessibility", "Next.js", "Hono"],
+    tags: ["Vue.js", "Next.js", "Hono", "Accessibility"],
+    projects: [
+      {
+        name: "REI",
+        start: "2026-09",
+        description: {
+          en: "Building cart and checkout features in Vue.js and fixing accessibility issues, like giving repeated cart controls unique labels and making sale prices make sense to screen readers.",
+          es: "Construyo funcionalidades del carrito y del pago con Vue.js y corrijo problemas de accesibilidad, como dar etiquetas únicas a los controles repetidos del carrito y hacer que los precios con descuento se entiendan con lectores de pantalla.",
+        },
+        tags: ["Vue.js", "Accessibility"],
+      },
+      {
+        name: "Disney",
+        start: "2025-11",
+        end: "2026-09",
+        description: {
+          en: "Built Next.js interfaces and Hono backend routes, and refined accessible UI with design and product in Figma.",
+          es: "Construí interfaces en Next.js y rutas de backend en Hono, y refiné UI accesible con diseño y producto en Figma.",
+        },
+        tags: ["Next.js", "Hono", "TypeScript", "Figma"],
+      },
+    ],
     logo: "/icons/globant.svg",
     companyUrl: "https://globant.com",
   },
