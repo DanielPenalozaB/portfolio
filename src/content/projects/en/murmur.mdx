@@ -35,8 +35,8 @@ The point is to get meeting notes without uploading calls to anyone's server. It
 
 <StatGrid
   stats={[
-    { value: "4", label: "Releases", note: "Oct 28 to Nov 2, 2026" },
-    { value: "38", label: "Merged pull requests" },
+    { value: "6", label: "Releases", note: "Oct 28 to Dec 13, 2026" },
+    { value: "51", label: "Merged pull requests" },
     {
       value: "~770 MB",
       label: "Speech models",
@@ -55,7 +55,8 @@ The point is to get meeting notes without uploading calls to anyone's server. It
 - Shows a live transcript of your microphone and the call, including meetings that switch languages, and answers questions about the meeting while it's happening.
 - Writes notes when the meeting ends: a summary, decisions, action items and open questions, each linked to the moment it was said, plus the recording so you can replay any moment. Every session is a Markdown file in a folder you choose, ready for Obsidian or any editor.
 - Shows a small card and a notification when someone mentions your name or asks you something. ⌃⌥M marks a moment and ⌃⌥N adds a quick note without leaving the call.
-- Collects action items from every meeting in one list, with yours first and overdue ones flagged. Ticking one off also ticks it in that meeting's notes.
+- Collects action items from every meeting in one list, with yours first and overdue ones flagged. Ticking one off also ticks it in that meeting's notes. It knows the names people call you, so your tasks show up as yours even when someone says a nickname.
+- Offers the open items from earlier meetings in the same notebook when you start a new one. The ones you pick get a Follow-ups section in the new notes.
 - Recognizes speakers by voice. Name someone once and Murmur suggests their name in later meetings, and it flags names that don't match a voice.
 - Notices when Teams, Slack, Zoom or a browser call starts using the microphone and offers to record. Nothing is recorded until you say so.
 - Searches across every meeting, organized into notebooks.
@@ -205,15 +206,15 @@ Speaker identity works in two layers. During the call, the channel decides it: y
 <BarChart
   title="Languages in the repository"
   subtitle="Share of the code by bytes, as GitHub measures it."
-  source="GitHub language statistics for DanielPenalozaB/murmur, November 2, 2026"
+  source="GitHub language statistics for DanielPenalozaB/murmur, December 18, 2026"
   headers={["Language", "Share"]}
   max={100}
   highlight={["Rust"]}
   rows={[
-    { label: "Rust", value: 54.6, display: "54.6%" },
-    { label: "TypeScript", value: 41.5, display: "41.5%" },
-    { label: "Swift", value: 2.9, display: "2.9%" },
-    { label: "CSS", value: 0.5, display: "0.5%" },
+    { label: "Rust", value: 53.7, display: "53.7%" },
+    { label: "TypeScript", value: 42.0, display: "42.0%" },
+    { label: "Swift", value: 3.3, display: "3.3%" },
+    { label: "CSS", value: 0.6, display: "0.6%" },
     { label: "Shell", value: 0.4, display: "0.4%" },
   ]}
 />
@@ -266,6 +267,14 @@ Once speakers are remembered by voice, a wrong name can spread. The Speakers scr
 
 Four recordings came back with a microphone track of pure zeros for the whole call, while the call audio was fine. The microphone was a Bluetooth headset, and the same helper recorded it fine outside a call; the likely cause is that muting in Teams carries over to the headset. Murmur never mutes on its own, so I made it log stretches of digital silence along with the device, which makes this easy to spot next time.
 
+### A microphone that wouldn't start
+
+The problem log showed the microphone failing to start more than a hundred times in one day, always after the headset reconnected. The audio engine would hang for about 10 seconds and then fail, and Murmur restarted it on the same device, over and over. Now, if two attempts in a row deliver no audio, Murmur switches to the Mac's built-in microphone, keeps recording, and tells you on the live screen.
+
+### Two meetings at once
+
+Starting a meeting while the previous one was still saving could mix them up: the first meeting's "finished" event overwrote the new live transcript and lost the notes you had just taken. Each recording now has its own run number, and events from an older run are ignored.
+
 ### Logs that went nowhere
 
 While debugging, I found that the app's tracing had no subscriber, so every warning was silently dropped. Warnings, errors and panics now go to a log file in `~/Library/Logs` with 1 MB rotation.
@@ -296,9 +305,26 @@ While debugging, I found that the app's tracing had no subscriber, so every warn
       title: "v0.4.1",
       text: "Fixed a crash on quit, and Whisper now loads only while recording.",
     },
+    {
+      date: "Dec 4, 2026",
+      title: "v0.4.2",
+      text: "Back-to-back meetings stay apart while the first one is still saving.",
+    },
+    {
+      date: "Dec 13, 2026",
+      title: "v0.5.0",
+      text: "Follow-ups from earlier meetings, your tasks written as yours, call shortcuts in the menu bar, and a fallback to the built-in microphone.",
+    },
   ]}
 />
 
 Murmur ships as a `.dmg` for Apple silicon Macs on macOS 14.4 or later. On first run it downloads its speech models and asks for microphone and system audio access. Releases are built by a GitHub Actions workflow from a version tag, and since version 0.3.0 the app updates itself with signed updates. It isn't notarized by Apple yet.
 
 The code is source-available under the PolyForm Shield license.
+
+## What's next
+
+- [ ] A floating control bar during calls, to mute, pause, stop, mark a moment or add a note without switching apps
+- [ ] Attaching an agenda or notes before a meeting, and note templates
+- [ ] A Today screen with the calendar's meetings
+- [ ] Search filters and a table view for the library

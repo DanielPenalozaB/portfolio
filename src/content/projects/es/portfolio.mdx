@@ -1,6 +1,6 @@
 ---
 title: "Portafolio"
-description: "Portafolio personal diseñado en Figma y construido con Astro, con animaciones orbitales, soporte i18n, modo oscuro, grilla de puntos interactiva y transiciones con GSAP."
+description: "Mi portafolio, diseñado en Figma y construido con Astro: inglés y español, modo oscuro, una cuadrícula de puntos interactiva, una línea de tiempo de experiencia y una hoja de vida en PDF generada con los mismos datos en cada build."
 image: "/images/projects/portfolio/front.png"
 tags: ["Astro", "TailwindCSS", "GSAP", "Figma"]
 order: 2
@@ -12,6 +12,12 @@ import StatGrid from "../../../components/viz/StatGrid.astro";
 import Flow from "../../../components/viz/Flow.astro";
 import Dumbbell from "../../../components/viz/Dumbbell.astro";
 import BarChart from "../../../components/viz/BarChart.astro";
+import Gallery from "../../../components/viz/Gallery.astro";
+import Layers from "../../../components/viz/Layers.astro";
+import Timeline from "../../../components/viz/Timeline.astro";
+import experienceLight from "../../../assets/images/projects/portfolio/experience-light-es.png";
+import experienceDark from "../../../assets/images/projects/portfolio/experience-dark-es.png";
+import cvPage from "../../../assets/images/projects/portfolio/cv-page-es.png";
 
 ## Resumen
 
@@ -25,14 +31,14 @@ Este portafolio muestra lo que construyo y cómo lo construyo. Lo diseñé desde
       note: "Móvil y escritorio",
     },
     {
-      value: "398 → 131 KB",
-      label: "HTML de la página de inicio",
-      note: "Tras sacar los SVG y el CSS incrustados",
+      value: "34 KB",
+      label: "De JavaScript antes de hacer scroll",
+      note: "Comprimido. React carga solo para la sección de proyectos",
     },
     {
-      value: "26 → 2",
-      label: "Alertas de seguridad de npm",
-      note: "Las dos que quedan son moderadas y solo afectan el build",
+      value: "2 PDF",
+      label: "Hoja de vida generada en cada build",
+      note: "En inglés y en español, con los datos del propio sitio",
     },
   ]}
 />
@@ -63,12 +69,13 @@ Todo empezó en Figma, desde la retícula y la paleta de colores hasta la animac
 | **Astro**          | Framework de sitio estático con arquitectura de islas           |
 | **TailwindCSS v4** | Estilos utility-first con variante personalizada de modo oscuro |
 | **GSAP**           | Animaciones imperativas para movimiento orbital y reveals       |
-| **React**          | Islas interactivas (DotGrid canvas, efectos WebGL)              |
+| **React**          | Una isla: los rayos de luz WebGL detrás de Proyectos            |
 | **TypeScript**     | Seguridad de tipos en componentes y sistema i18n                |
+| **react-pdf**      | Genera la hoja de vida en PDF durante el build                  |
 | **Figma**          | Sistema de diseño completo y prototipado                        |
 | **Docker + Nginx** | Imagen de producción con cabeceras de seguridad y caché         |
 | **Coolify**        | Despliegue en mi propio servidor                                |
-| **GitHub Actions** | Verificación de tipos y build de producción en cada PR          |
+| **GitHub Actions** | Formato, tipos, build, auditoría y Docker en cada PR            |
 
 ## Arquitectura
 
@@ -76,8 +83,10 @@ El sitio sigue la estructura orientada a contenido de Astro, con una capa de i18
 
 ```
 src/
-├── components/     # Islas interactivas Astro + React
+├── components/     # Componentes Astro y una isla de React
 ├── content/        # Colecciones Markdown (blog, proyectos)
+├── cv/             # La hoja de vida, que se genera en PDF durante el build
+├── data/           # Experiencia, certificados y datos de la hoja de vida
 ├── i18n/           # Sistema de traducción con tipos seguros
 │   ├── locales/    # en.ts, es.ts
 │   └── index.ts    # getLocaleFromUrl, useTranslations
@@ -96,11 +105,93 @@ La sección principal muestra mis habilidades orbitando en anillos concéntricos
 
 ### Cuadrícula de puntos interactiva
 
-Un canvas en React dibuja miles de puntos que reaccionan cuando el cursor se acerca. Funciona con `requestAnimationFrame` y usa un `IntersectionObserver` para pausarse cuando no está en pantalla, así no gasta ciclos en algo que nadie ve.
+Un canvas detrás de la sección principal dibuja una cuadrícula de puntos que se iluminan cerca del cursor y se apartan cuando se mueve rápido. Es un script simple, no un componente de un framework, y solo dibuja mientras algo se mueve: usa `requestAnimationFrame` mientras los puntos se acomodan, y un `IntersectionObserver` lo detiene cuando la sección sale de la pantalla.
+
+### Experiencia que se abre cuando la necesitas
+
+Cada cargo muestra solo el título, la empresa y las fechas. Al pasar el cursor sobre un cargo, o al llegar a él con el teclado, se abre su descripción y los demás se atenúan. En pantallas táctiles un botón hace lo mismo. Escape lo vuelve a cerrar, así el texto extra nunca estorba (WCAG 1.4.13). Los cargos con varios proyectos de clientes, como Globant, los muestran en una pequeña línea de tiempo vertical, y el tiempo total junto al título se calcula a partir de las fechas, así nunca queda desactualizado.
+
+<Gallery
+  title="La sección de experiencia"
+  subtitle="Globant abierto, con sus proyectos en una línea de tiempo. Los demás cargos se atenúan. Sigue el tema del sitio."
+  shots={[
+    {
+      src: experienceLight,
+      dark: experienceDark,
+      alt: "La sección de experiencia con el cargo de Globant abierto, que muestra REI y Disney en una línea de tiempo vertical, y los demás cargos atenuados",
+      wide: true,
+    },
+  ]}
+/>
+
+### Una hoja de vida que no se desactualiza
+
+El botón "Descargar CV" enlaza a un PDF que el build genera con los mismos archivos que el sitio. Los cargos, los proyectos de clientes, los certificados y el tiempo total de experiencia salen de datos tipados, y react-pdf genera una versión en inglés y otra en español. Actualizar un trabajo en un solo lugar actualiza el sitio y los dos PDF. La hoja de vida tiene más detalle que el sitio, con varios puntos por cargo.
+
+<Layers
+  title="Una fuente, tres resultados"
+  subtitle="Todo se genera durante el build, así que nada se actualiza a mano."
+  layers={[
+    {
+      label: "Datos",
+      nodes: [
+        {
+          title: "experience.ts",
+          text: "Cargos, proyectos de clientes y logros en ambos idiomas",
+          accent: true,
+        },
+        {
+          title: "certificates.ts",
+          text: "Certificados y enlaces de verificación",
+        },
+        { title: "cv.ts", text: "Perfil, educación, habilidades e idiomas" },
+      ],
+      link: "Se leen en el build",
+    },
+    {
+      label: "Build",
+      nodes: [
+        {
+          title: "Páginas de Astro",
+          text: "Secciones de experiencia y certificados",
+        },
+        {
+          title: "react-pdf",
+          text: "Genera la hoja de vida con las fuentes y la foto del sitio",
+          accent: true,
+        },
+      ],
+      link: "Resultado",
+    },
+    {
+      label: "Sitio",
+      nodes: [
+        { title: "/ y /es/", text: "La página de inicio en cada idioma" },
+        { title: "Daniel_Penaloza_CV.pdf", text: "Hoja de vida en inglés" },
+        {
+          title: "/es/Daniel_Penaloza_CV.pdf",
+          text: "Hoja de vida en español",
+        },
+      ],
+    },
+  ]}
+/>
+
+<Gallery
+  title="La hoja de vida generada"
+  subtitle="Primera página del PDF en español."
+  columns={1}
+  shots={[
+    {
+      src: cvPage,
+      alt: "Primera página de la hoja de vida generada: foto, enlaces de contacto, perfil y experiencia profesional",
+    },
+  ]}
+/>
 
 ### Modo oscuro sin parpadeo
 
-El modo oscuro funciona con clases. Un pequeño script inline lee `localStorage` antes del primer pintado, así la página nunca muestra el tema equivocado por un instante, y un `MutationObserver` les pasa los cambios de tema a las islas de React.
+El modo oscuro funciona con clases. Un pequeño script inline lee `localStorage` antes del primer pintado, así la página nunca muestra el tema equivocado por un instante. La cuadrícula de puntos vigila la clase `dark` en `<html>` con un `MutationObserver` y se vuelve a dibujar con los colores nuevos. Los rayos de luz están en una sección que es oscura en ambos temas, así que no lo necesitan.
 
 ### Animaciones al hacer scroll
 
@@ -108,9 +199,29 @@ Las secciones aparecen con un desvanecimiento y un desplazamiento al hacer scrol
 
 ## Problemas que tuve que resolver
 
-### Cambios de tema en las islas de React
+### React solo para dibujar puntos
 
-En Astro, las islas de React se hidratan de forma independiente, así que cuando alguien cambiaba al modo oscuro desde el encabezado de Astro, las islas no se enteraban. Ahora un `MutationObserver` vigila la clase `dark` en `<html>` y actualiza el estado de React, que vuelve a renderizar las islas con los colores correctos.
+La cuadrícula de puntos empezó como una isla de React, así que la página de inicio descargaba el runtime de React antes de que nadie hiciera scroll, solo para dibujar un canvas. La reescribí como un script simple con el mismo comportamiento. Ahora la primera carga envía 34 KB de JavaScript comprimido: GSAP, la cuadrícula de puntos y el router de las transiciones entre páginas. React y el código WebGL (82 KB más) cargan solo cuando la sección de proyectos entra en pantalla.
+
+<BarChart
+  title="JavaScript en la página de inicio"
+  subtitle="Comprimido con gzip. Los rayos de luz cargan cuando la sección de proyectos entra en pantalla."
+  source="Build de producción, 18 de diciembre de 2026"
+  headers={["Cuándo", "Tamaño"]}
+  highlight={["Antes de hacer scroll"]}
+  rows={[
+    { label: "Antes de hacer scroll", value: 34, display: "34 KB" },
+    { label: "Rayos de luz (React + WebGL)", value: 82, display: "82 KB" },
+  ]}
+/>
+
+### Rastros detrás del puntero
+
+Mover el mouse sobre la sección principal dejaba un rastro de puntos iluminados que nunca volvían a la normalidad. El canvas se dibuja con la densidad de píxeles de la pantalla, así que en una pantalla Retina su buffer mide el doble que el elemento. Cada cuadro borraba un área del tamaño del elemento, que solo cubría una cuarta parte del buffer, y los cuadros viejos seguían visibles. Borrar el buffer completo lo resolvió, y además la cuadrícula se reinicia cuando el puntero sale de la página.
+
+### Texto del PDF que se copiaba mal
+
+La primera hoja de vida generada se veía bien, pero al copiar "Profile" de ella salía "Profle". Las fuentes del PDF unen "fi" en un solo glifo (una ligadura), y la capa de texto perdía una letra. Insertar un carácter invisible de no unión entre esas letras evita la ligadura, así el texto se copia y se busca bien, y los sistemas de selección de candidatos lo leen correctamente.
 
 ### i18n sin una librería
 
@@ -130,14 +241,16 @@ Pasar de Astro 5 a 7 implicaba saltar dos versiones mayores, y Astro 7 elimina p
 
 ## Cómo se publica
 
-El sitio se construye en una imagen Docker de varias etapas que sirve Nginx y se despliega con Coolify. Nginx envía cabeceras de seguridad en cada respuesta (`nosniff`, una política de referer, bloqueo de iframes, una política de permisos y una política de seguridad de contenido mínima), guarda en caché por un año los archivos con hash y obliga a revalidar el HTML en cada visita, así los despliegues se ven de inmediato. Cada pull request ejecuta la verificación de tipos y un build de producción en GitHub Actions.
+El sitio se construye en una imagen Docker de varias etapas que sirve Nginx y se despliega con Coolify. Nginx envía cabeceras de seguridad en cada respuesta (`nosniff`, una política de referer, bloqueo de iframes, una política de permisos y una política de seguridad de contenido mínima), guarda en caché por un año los archivos con hash y obliga a revalidar el HTML en cada visita, así los despliegues se ven de inmediato.
+
+Cada pull request ejecuta una revisión de formato con Prettier, `astro check`, un build de producción, `npm audit` y un build de Docker, y su título tiene que ser un Conventional Commit, porque los pull requests se integran con squash. Dependabot agrupa las actualizaciones relacionadas, como Astro y sus integraciones, en un solo pull request.
 
 <Flow
   title="De un pull request a producción"
   steps={[
     {
       title: "Pull request",
-      text: "GitHub Actions ejecuta astro check y un build de producción.",
+      text: "GitHub Actions revisa el formato, los tipos, el build, las dependencias y la imagen de Docker.",
     },
     {
       title: "Merge",
@@ -206,17 +319,24 @@ Todo eso salió de un día de correcciones. Estas son las puntuaciones que cambi
 
 <BarChart
   title="Tamaño del HTML de la página de inicio"
-  subtitle="Tres SVG decorativos (208 KB) y el CSS incrustado pasaron a archivos que se guardan en caché."
+  subtitle="Sin comprimir. Tres SVG decorativos (208 KB) pasaron a archivos que se guardan en caché. Después volví a incrustar el CSS, a propósito, para quitar una petición que bloqueaba el renderizado."
+  source="Builds de producción del 2 de noviembre y el 18 de diciembre de 2026"
   headers={["Build", "Tamaño"]}
-  highlight={["Después de la auditoría"]}
+  highlight={["Hoy, con el CSS incrustado"]}
   rows={[
     { label: "Antes de la auditoría", value: 398, display: "398 KB" },
     { label: "Después de la auditoría", value: 131, display: "131 KB" },
+    {
+      label: "Hoy, con el CSS incrustado",
+      value: 235,
+      display: "235 KB (32 KB con gzip)",
+    },
   ]}
 />
 
 <BarChart
   title="Alertas de seguridad de npm"
+  subtitle="Al 2 de noviembre. Desde entonces se publicaron alertas nuevas: el 18 de diciembre hay 7, todas moderadas y todas en herramientas del build (svgo y el plugin de tipografía de Tailwind), sin una corrección que no las rompa."
   headers={["Etapa", "Alertas"]}
   highlight={["Después de Astro 7"]}
   rows={[
@@ -229,9 +349,39 @@ Todo eso salió de un día de correcciones. Estas son las puntuaciones que cambi
 ## Lo que aprendí
 
 1. Terminar el diseño en Figma antes de escribir código hizo que no tuviera que tomar decisiones de diseño a mitad de un componente.
-2. Las islas mantienen pequeño el bundle: Astro no envía JavaScript por defecto e hidrata solo las partes interactivas.
+2. Las islas mantienen pequeño el bundle, pero muchas veces la mejor isla es ninguna: un script simple bastó para la cuadrícula de puntos y le ahorró a la página de inicio todo el runtime de React.
 3. Incluir la accesibilidad desde el primer día (enlaces para saltar al contenido, etiquetas ARIA, navegación con teclado) es mucho más fácil que agregarla después.
 4. Un sistema de i18n pequeño puede tener tipos seguros sin un framework grande.
+5. Generar la hoja de vida con los datos del sitio me quitó una tarea que siempre olvidaba: el PDF ahora está tan al día como el sitio.
+
+## Historia
+
+<Timeline
+  title="Cómo ha cambiado el sitio"
+  source="Historial de commits de DanielPenalozaB/portfolio"
+  items={[
+    {
+      date: "1 may. 2026",
+      title: "Primera versión",
+      text: "Diseñada en Figma y construida con Astro: sección orbital, cuadrícula de puntos, modo oscuro, inglés y español.",
+    },
+    {
+      date: "19 jun. 2026",
+      title: "Imágenes y fuentes",
+      text: "Optimización de imágenes de Astro, fuentes WOFF2 y la imagen principal precargada.",
+    },
+    {
+      date: "2 nov. 2026",
+      title: "Auditoría y Astro 7",
+      text: "100 en todas las categorías de PageSpeed, Astro 7, casos de estudio reescritos con gráficas y React fuera de la sección principal.",
+    },
+    {
+      date: "18 dic. 2026",
+      title: "Experiencia, hoja de vida y CI",
+      text: "Experiencia que se abre al pasar el cursor con una línea de tiempo de proyectos, la hoja de vida en PDF generada en el build, el certificado de Anthropic y revisión de dependencias en cada pull request.",
+    },
+  ]}
+/>
 
 ## Próximos pasos
 

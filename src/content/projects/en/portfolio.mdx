@@ -1,6 +1,6 @@
 ---
 title: "Portfolio"
-description: "Personal portfolio designed in Figma and built with Astro, featuring orbital skill animations, i18n support, dark mode, interactive dot grid, and GSAP-powered transitions."
+description: "My portfolio, designed in Figma and built with Astro: English and Spanish, dark mode, an interactive dot grid, an experience timeline, and a CV PDF generated from the same data at build time."
 image: "/images/projects/portfolio/front.png"
 tags: ["Astro", "TailwindCSS", "GSAP", "Figma"]
 order: 2
@@ -12,6 +12,12 @@ import StatGrid from "../../../components/viz/StatGrid.astro";
 import Flow from "../../../components/viz/Flow.astro";
 import Dumbbell from "../../../components/viz/Dumbbell.astro";
 import BarChart from "../../../components/viz/BarChart.astro";
+import Gallery from "../../../components/viz/Gallery.astro";
+import Layers from "../../../components/viz/Layers.astro";
+import Timeline from "../../../components/viz/Timeline.astro";
+import experienceLight from "../../../assets/images/projects/portfolio/experience-light.png";
+import experienceDark from "../../../assets/images/projects/portfolio/experience-dark.png";
+import cvPage from "../../../assets/images/projects/portfolio/cv-page.png";
 
 ## Overview
 
@@ -25,14 +31,14 @@ This portfolio shows what I build and how I build it. I designed it from scratch
       note: "Mobile and desktop",
     },
     {
-      value: "398 → 131 KB",
-      label: "Homepage HTML",
-      note: "After moving inline SVGs and CSS out",
+      value: "34 KB",
+      label: "JavaScript before you scroll",
+      note: "Gzipped. React loads only for the Projects section",
     },
     {
-      value: "26 → 2",
-      label: "npm security advisories",
-      note: "Both left are moderate, build-time only",
+      value: "2 PDFs",
+      label: "CV generated on every build",
+      note: "English and Spanish, from the site's own data",
     },
   ]}
 />
@@ -63,12 +69,13 @@ Everything started in Figma, from the layout grid and color palette to the orbit
 | **Astro**          | Static site framework with island architecture       |
 | **TailwindCSS v4** | Utility-first styling with custom dark mode variant  |
 | **GSAP**           | Imperative animations for orbital motion and reveals |
-| **React**          | Interactive islands (DotGrid canvas, WebGL effects)  |
+| **React**          | One island: the WebGL light rays behind Projects     |
 | **TypeScript**     | Type safety across components and i18n system        |
+| **react-pdf**      | Renders the CV PDF at build time                     |
 | **Figma**          | Full design system and prototyping                   |
 | **Docker + Nginx** | Production image with security headers and caching   |
 | **Coolify**        | Deployment on my own server                          |
-| **GitHub Actions** | Type checking and a production build on every PR     |
+| **GitHub Actions** | Format, types, build, audit and Docker on every PR   |
 
 ## Architecture
 
@@ -76,8 +83,10 @@ The site follows Astro's content-driven structure, with my own i18n layer on top
 
 ```
 src/
-├── components/     # Astro + React interactive islands
+├── components/     # Astro components and one React island
 ├── content/        # Markdown collections (blog, projects)
+├── cv/             # The CV document, rendered to PDF at build time
+├── data/           # Experience, certificates and CV details
 ├── i18n/           # Type-safe translation system
 │   ├── locales/    # en.ts, es.ts
 │   └── index.ts    # getLocaleFromUrl, useTranslations
@@ -96,11 +105,84 @@ The hero shows my skills orbiting in concentric rings, animated with GSAP. Each 
 
 ### Interactive dot grid
 
-A React canvas draws thousands of dots that react when the cursor gets close. It runs on `requestAnimationFrame` and uses an `IntersectionObserver` to pause while it's off screen, so it doesn't spend cycles on something nobody can see.
+A canvas behind the hero draws a grid of dots that light up near the cursor and get pushed away when it moves fast. It's a plain script, not a framework component, and it only draws while something is moving: it uses `requestAnimationFrame` while dots are settling, and an `IntersectionObserver` stops it when the hero is off screen.
+
+### Experience that opens when you need it
+
+Each role shows only its title, company and dates. Hovering over a role, or reaching it with the keyboard, opens its description and dims the other roles. On touch screens a button does the same. Escape closes it again, so the extra text never gets in the way (WCAG 1.4.13). Roles with several client projects, like Globant, show them as a small vertical timeline, and the total time next to the heading is calculated from the dates, so it never goes stale.
+
+<Gallery
+  title="The Experience section"
+  subtitle="Globant open, with its projects on a timeline. The other roles are dimmed. Follows this site's theme."
+  shots={[
+    {
+      src: experienceLight,
+      dark: experienceDark,
+      alt: "The Experience section with the Globant role open, showing REI and Disney on a vertical timeline, and the other roles dimmed",
+      wide: true,
+    },
+  ]}
+/>
+
+### A CV that can't fall out of date
+
+The "Download CV" button links to a PDF that the build generates from the same files as the site. Roles, client projects, certificates and the total experience all come from typed data, and react-pdf renders an English and a Spanish version. Updating a job in one place updates the site and both PDFs. The CV goes into more detail than the site, with several bullets per role.
+
+<Layers
+  title="One source, three outputs"
+  subtitle="Everything is generated during the build, so nothing has to be updated by hand."
+  layers={[
+    {
+      label: "Data",
+      nodes: [
+        {
+          title: "experience.ts",
+          text: "Roles, client projects and bullets in both languages",
+          accent: true,
+        },
+        { title: "certificates.ts", text: "Certificates and credential links" },
+        { title: "cv.ts", text: "Profile, education, skills and languages" },
+      ],
+      link: "Read at build time",
+    },
+    {
+      label: "Build",
+      nodes: [
+        { title: "Astro pages", text: "Experience and Certificates sections" },
+        {
+          title: "react-pdf",
+          text: "Renders the CV with the site's fonts and photo",
+          accent: true,
+        },
+      ],
+      link: "Output",
+    },
+    {
+      label: "Site",
+      nodes: [
+        { title: "/ and /es/", text: "The homepage in each language" },
+        { title: "Daniel_Penaloza_CV.pdf", text: "English CV" },
+        { title: "/es/Daniel_Penaloza_CV.pdf", text: "Spanish CV" },
+      ],
+    },
+  ]}
+/>
+
+<Gallery
+  title="The generated CV"
+  subtitle="First page of the English PDF."
+  columns={1}
+  shots={[
+    {
+      src: cvPage,
+      alt: "First page of the generated CV: photo, contact links, profile and professional experience",
+    },
+  ]}
+/>
 
 ### Dark mode without a flash
 
-Dark mode is class-based. A small inline script reads `localStorage` before the first paint, so the page never flashes the wrong theme, and a `MutationObserver` passes theme changes on to the React islands.
+Dark mode is class-based. A small inline script reads `localStorage` before the first paint, so the page never flashes the wrong theme. The dot grid watches the `dark` class on `<html>` with a `MutationObserver` and redraws in the new colors. The light rays sit on a section that's dark in both themes, so they don't need to.
 
 ### Reveal animations
 
@@ -108,9 +190,29 @@ Sections fade and slide into view as you scroll, using an `IntersectionObserver`
 
 ## Problems I had to solve
 
-### Theme changes in React islands
+### React just to draw dots
 
-In Astro, React islands hydrate independently, so when someone toggled dark mode from the Astro header, the islands never found out. A `MutationObserver` now watches the `dark` class on `<html>` and updates React state, which re-renders the islands with the right colors.
+The dot grid started as a React island, so the homepage downloaded the React runtime before anyone scrolled, only to draw a canvas. I rewrote it as a plain script with the same behavior. Now the first load ships 34 KB of gzipped JavaScript: GSAP, the dot grid and the router for page transitions. React and the WebGL code (82 KB more) load only when the Projects section scrolls into view.
+
+<BarChart
+  title="JavaScript on the homepage"
+  subtitle="Gzipped. The light rays load when the Projects section comes into view."
+  source="Production build, December 18, 2026"
+  headers={["When", "Size"]}
+  highlight={["Before you scroll"]}
+  rows={[
+    { label: "Before you scroll", value: 34, display: "34 KB" },
+    { label: "Light rays (React + WebGL)", value: 82, display: "82 KB" },
+  ]}
+/>
+
+### Trails behind the pointer
+
+Moving the mouse over the hero left a trail of lit dots that never went back to normal. The canvas is drawn at the screen's pixel density, so on a Retina display its buffer is twice the size of the element. Each frame cleared an area the size of the element, which only covered a quarter of the buffer, so old frames stayed visible. Clearing the whole buffer fixed it, and the dot grid also resets when the pointer leaves the page.
+
+### Text in the PDF that copied wrong
+
+The first generated CV looked right, but copying "Profile" from it gave "Profle". The PDF fonts combine "fi" into one ligature glyph, and the text layer lost a letter. Inserting an invisible zero-width non-joiner between those letters stops the ligature, so the text copies and searches correctly, and applicant tracking systems read it properly.
 
 ### i18n without a library
 
@@ -130,14 +232,16 @@ Moving from Astro 5 to 7 crossed two major versions, and Astro 7 removes whitesp
 
 ## Shipping it
 
-The site builds into a multi-stage Docker image served by Nginx and deploys with Coolify. Nginx sends security headers on every response (`nosniff`, a referrer policy, frame blocking, a permissions policy and a minimal content security policy), caches hashed assets for a year, and makes HTML revalidate on every visit so deploys show up immediately. Every pull request runs type checking and a production build in GitHub Actions.
+The site builds into a multi-stage Docker image served by Nginx and deploys with Coolify. Nginx sends security headers on every response (`nosniff`, a referrer policy, frame blocking, a permissions policy and a minimal content security policy), caches hashed assets for a year, and makes HTML revalidate on every visit so deploys show up immediately.
+
+Every pull request runs a Prettier check, `astro check`, a production build, `npm audit`, and a Docker build, and its title has to be a Conventional Commit, because pull requests are squash-merged. Dependabot groups related updates, such as Astro and its integrations, into one pull request.
 
 <Flow
   title="From a pull request to production"
   steps={[
     {
       title: "Pull request",
-      text: "GitHub Actions runs astro check and a production build.",
+      text: "GitHub Actions checks formatting, types, the build, dependencies and the Docker image.",
     },
     { title: "Merge", text: "Squash-merged into master once CI is green." },
     {
@@ -203,17 +307,24 @@ All of that came from one day of fixes. These are the scores that changed betwee
 
 <BarChart
   title="Homepage HTML size"
-  subtitle="Three decorative SVGs (208 KB) and the inlined CSS moved into cacheable files."
+  subtitle="Uncompressed. Three decorative SVGs (208 KB) moved into cacheable files. Later I inlined the CSS again, on purpose, to remove a render-blocking request."
+  source="Production builds, November 2 and December 18, 2026"
   headers={["Build", "Size"]}
-  highlight={["After the audit"]}
+  highlight={["Today, CSS inlined"]}
   rows={[
     { label: "Before the audit", value: 398, display: "398 KB" },
     { label: "After the audit", value: 131, display: "131 KB" },
+    {
+      label: "Today, CSS inlined",
+      value: 235,
+      display: "235 KB (32 KB gzipped)",
+    },
   ]}
 />
 
 <BarChart
   title="npm security advisories"
+  subtitle="On November 2. New advisories have been published since: on December 18 there are 7, all moderate and all in build tools (svgo and the Tailwind typography plugin), with no fix yet that doesn't break them."
   headers={["Stage", "Advisories"]}
   highlight={["After Astro 7"]}
   rows={[
@@ -226,9 +337,39 @@ All of that came from one day of fixes. These are the scores that changed betwee
 ## What I learned
 
 1. Finishing the Figma design before writing code meant I wasn't making design decisions halfway through building a component.
-2. Islands keep the bundle small: Astro ships no JavaScript by default and hydrates only the interactive parts.
+2. Islands keep the bundle small, but the best island is often none: a plain script was enough for the dot grid and saved the homepage the whole React runtime.
 3. Building accessibility in from the first day (skip links, ARIA labels, keyboard navigation) is much easier than adding it later.
 4. A small i18n setup can be type-safe without a large framework.
+5. Generating the CV from the site's data removed a chore I always forgot: the PDF is now as current as the site.
+
+## History
+
+<Timeline
+  title="How the site has changed"
+  source="Commit history of DanielPenalozaB/portfolio"
+  items={[
+    {
+      date: "May 1, 2026",
+      title: "First version",
+      text: "Designed in Figma and built with Astro: orbital hero, dot grid, dark mode, English and Spanish.",
+    },
+    {
+      date: "Jun 19, 2026",
+      title: "Images and fonts",
+      text: "Astro image optimization, WOFF2 fonts and a preloaded hero image.",
+    },
+    {
+      date: "Nov 2, 2026",
+      title: "Audit and Astro 7",
+      text: "100 in every PageSpeed category, Astro 7, rewritten case studies with charts, and React removed from the hero.",
+    },
+    {
+      date: "Dec 18, 2026",
+      title: "Experience, CV and CI",
+      text: "Experience that opens on hover with a project timeline, a CV PDF generated at build time, the Anthropic certificate, and dependency checks on every pull request.",
+    },
+  ]}
+/>
 
 ## What's next
 
