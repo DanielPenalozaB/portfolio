@@ -2,6 +2,8 @@
 import { EXPERIENCE } from "../data/experience";
 import { getLocaleFromUrl, useTranslations, type Locale } from "../i18n";
 import ExperienceEntry from "./ExperienceEntry.astro";
+import { DEFAULT_EXPERIENCE_VARIANT } from "../data/experienceVariants";
+import ExperienceVariantSwitcher from "./ExperienceVariantSwitcher.astro";
 
 const locale: Locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
@@ -11,6 +13,7 @@ const t = useTranslations(locale);
   id="experience"
   aria-labelledby="experience-heading"
   class="flex flex-col items-center gap-16 px-10 py-40"
+  data-exp-variant={DEFAULT_EXPERIENCE_VARIANT}
 >
   <div class="flex w-full max-w-5xl flex-col gap-16">
     <h2
@@ -19,10 +22,70 @@ const t = useTranslations(locale);
     >
       {t("experience.title")}
     </h2>
-    <div class="reveal reveal-delay-1 flex w-full flex-col divide-y-2 divide-stone-300 dark:divide-stone-700">
-      {EXPERIENCE.map((entry) => (
-        <ExperienceEntry entry={entry} />
+    <div class="exp-list reveal reveal-delay-1 flex w-full flex-col divide-y-2 divide-stone-300 dark:divide-stone-700">
+      {EXPERIENCE.map((entry, index) => (
+        <ExperienceEntry entry={entry} index={index} />
       ))}
     </div>
   </div>
 </section>
+
+<ExperienceVariantSwitcher />
+
+<script>
+  // Tap/click disclosure for touch screens and the "click" variant, plus Escape to dismiss
+  // a revealed description (WCAG 1.4.13: content on hover or focus must be dismissible).
+  function setOpen(entry: HTMLElement, open: boolean) {
+    const toggle = entry.querySelector<HTMLButtonElement>(".exp-toggle");
+    entry.toggleAttribute("data-open", open);
+    if (!toggle) return;
+    toggle.setAttribute("aria-expanded", String(open));
+    const label = toggle.querySelector(".exp-toggle-label");
+    if (label)
+      label.textContent =
+        (open ? toggle.dataset.labelHide : toggle.dataset.labelShow) ?? "";
+  }
+
+  function initExperience() {
+    const section = document.getElementById("experience");
+    if (!section) return;
+
+    section.querySelectorAll<HTMLElement>(".exp-entry").forEach((entry) => {
+      entry.querySelector(".exp-toggle")?.addEventListener("click", () => {
+        setOpen(entry, !entry.hasAttribute("data-open"));
+      });
+      // Dismissal lasts until the pointer or focus leaves the entry.
+      entry.addEventListener("pointerleave", () =>
+        entry.removeAttribute("data-dismissed"),
+      );
+      entry.addEventListener("focusout", (event) => {
+        if (!entry.contains(event.relatedTarget as Node | null)) {
+          entry.removeAttribute("data-dismissed");
+        }
+      });
+    });
+
+    section.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const entry = (event.target as HTMLElement).closest<HTMLElement>(
+        ".exp-entry",
+      );
+      if (!entry) return;
+      entry.setAttribute("data-dismissed", "");
+      if (entry.hasAttribute("data-open")) {
+        setOpen(entry, false);
+        entry.querySelector<HTMLButtonElement>(".exp-toggle")?.focus();
+      }
+    });
+  }
+
+  // Escape while only hovering (focus elsewhere on the page) still hides the hovered card.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    document
+      .querySelectorAll<HTMLElement>("#experience .exp-entry:hover")
+      .forEach((entry) => entry.setAttribute("data-dismissed", ""));
+  });
+
+  document.addEventListener("astro:page-load", initExperience);
+</script>
