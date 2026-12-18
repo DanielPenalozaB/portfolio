@@ -1,0 +1,43 @@
+---
+/**
+ * Short silent screen recording. It only downloads and plays when the reader asks,
+ * so it costs nothing on load and nothing moves on its own.
+ */
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Figure from "./Figure.astro";
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  /** URL of a WebM file (import it from src/assets). */
+  src: string;
+  poster: ImageMetadata;
+  /** What the recording shows, in words. */
+  label: string;
+}
+
+const { title, subtitle, src, poster, label } = Astro.props;
+const image = await getImage({
+  src: poster,
+  width: 960,
+  format: "webp",
+  quality: 70,
+});
+---
+
+<Figure title={title} subtitle={subtitle}>
+  <video
+    src={src}
+    poster={image.src}
+    width={poster.width}
+    height={poster.height}
+    aria-label={label}
+    class="block h-auto w-full rounded-xl border border-[color:var(--viz-border)]"
+    controls
+    loop
+    muted
+    playsinline
+    preload="none"
+  ></video>
+</Figure>

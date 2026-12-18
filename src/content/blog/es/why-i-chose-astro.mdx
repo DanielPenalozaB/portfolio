@@ -1,0 +1,260 @@
+---
+title: "Por qué elegí Astro y por qué lo volvería a hacer"
+description: "Cómo fue construir mi portafolio con Astro: el poco JavaScript que envía, cuándo uso islas, cómo funciona con React, GSAP y Tailwind, y con qué tropecé."
+pubDate: "May 01 2026"
+updatedDate: "Dec 18 2026"
+heroImage: "../../../assets/blog/why-i-chose-astro-cover-es.png"
+---
+
+import SegmentedBar from "../../../components/viz/SegmentedBar.astro";
+import PageMap from "../../../components/viz/PageMap.astro";
+import Clip from "../../../components/viz/Clip.astro";
+import transition from "../../../assets/blog/page-transition-es.webm";
+import transitionPoster from "../../../assets/blog/page-transition-es.png";
+
+Cuando empecé a planear mi portafolio, quería algo rápido y cuidado que también fuera interesante de construir, sin pelear con un framework todo el camino. Miré Next.js, SvelteKit y HTML puro con una herramienta de build, y elegí Astro. A las dos semanas ya me parecía una de las mejores decisiones técnicas que había tomado, y lo sigo pensando.
+
+## Enviar menos JavaScript
+
+Astro convierte cada página en HTML estático durante el build, y un componente que no necesita interactividad no envía nada de JavaScript.
+
+Viniendo de Next.js, donde hasta una página estática paga el costo de la hidratación, la diferencia es grande. Mi página de inicio envía 34 KB de JS comprimido con gzip en la primera carga: GSAP, la cuadrícula de puntos en canvas y el router de las transiciones entre páginas. React y el código WebGL de la única isla de la página, unos 82 KB más, se cargan solo cuando llegas a ella al hacer scroll. El contenido estático que las rodea no envía nada.
+
+```astro
+---
+// Este componente de Astro no envía NADA de JavaScript al navegador.
+// Se ejecuta por completo durante el build.
+const greeting = "Hola, soy Daniel";
+---
+
+<h1>{greeting}</h1>
+```
+
+Un componente de React que mostrara ese mismo texto estático igual enviaría React para hidratarlo. Astro no.
+
+<SegmentedBar
+  title="El JavaScript de la página de inicio, según cuándo se carga"
+  subtitle="KB, con gzip. Quien no llega a la sección de Proyectos no descarga la segunda parte."
+  headers={["Parte", "KB", "Proporción"]}
+  parts={[
+    { label: "Primera carga: GSAP, cuadrícula de puntos, router", value: 34 },
+    { label: "Al hacer scroll: React y los rayos de luz en WebGL", value: 82 },
+  ]}
+/>
+
+## Islas
+
+Lo que más uso son las islas: puedes mezclar frameworks en una página, y cada componente interactivo se hidrata por su cuenta. Mi portafolio usa componentes de Astro para todo lo estático (encabezado, pie de página, layout, secciones), React para los rayos de luz en WebGL, y etiquetas `<script>` normales para las animaciones con GSAP, la cuadrícula de puntos y el botón de modo oscuro.
+
+Una isla de React se carga solo cuando hace falta:
+
+```astro
+<!-- Solo se hidrata cuando el componente entra en pantalla -->
+<LightRays client:visible raysOrigin="top-left" followMouse={true} />
+```
+
+Con `client:visible`, los rayos de luz no empiezan a cargarse hasta que el usuario llega a la sección de Proyectos, y las páginas que no los tienen, como los artículos del blog, no envían nada de React.
+
+<PageMap
+  title="Lo que necesita cada parte de mi página de inicio"
+  subtitle="Todo es HTML generado en el build. La aparición gradual y el router son comunes a toda la página, y solo algunas partes agregan algo más."
+  kinds={{
+    static: "Nada más",
+    script: "Script normal",
+    island: "Isla de React",
+  }}
+  sections={[
+    { name: "Encabezado", kind: "script", text: "tema y menú móvil" },
+    {
+      name: "Hero",
+      kind: "script",
+      text: "cuadrícula de puntos, órbitas, tarjeta de perfil",
+    },
+    {
+      name: "Proyectos",
+      kind: "island",
+      text: "rayos de luz; las tarjetas son estáticas",
+    },
+    { name: "Herramientas", kind: "script", text: "efectos de los iconos" },
+    { name: "Experiencia", kind: "script", text: "abrir cada cargo" },
+    { name: "Certificados", kind: "static" },
+    { name: "Blog", kind: "static" },
+    { name: "Pie de página", kind: "static" },
+  ]}
+/>
+
+La cuadrícula de puntos detrás del hero también empezó como una isla de React. Después noté que la página de inicio descargaba React antes de que nadie hiciera scroll, solo para dibujar un canvas, así que la reescribí como un script normal.
+
+## Cómo convive con mis otras librerías
+
+Me preocupaba que Astro no se llevara bien con las librerías que uso siempre. Se lleva bien.
+
+### Tailwind CSS v4
+
+Uso Tailwind v4 con su plugin de Vite, y funciona igual que en cualquier otro framework. Su sistema de variantes personalizadas se encarga del modo oscuro basado en clases:
+
+```css
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+```
+
+### GSAP
+
+GSAP funciona sin problemas dentro de las etiquetas `<script>` de Astro. Astro las empaqueta como módulos ES estándar, así que no hay que instalar ningún wrapper. Las órbitas de mi hero son animaciones CSS, y GSAP suaviza su velocidad cuando pasas el cursor sobre un anillo:
+
+```astro
+<script>
+  import gsap from "gsap";
+
+  // Un anillo es { rate, animations }: su velocidad actual y sus animaciones CSS.
+  function setRingRate(ring, rate) {
+    gsap.to(ring, {
+      rate,
+      duration: 0.6,
+      overwrite: true,
+      onUpdate: () => {
+        ring.animations.forEach((animation) => {
+          animation.playbackRate = ring.rate;
+        });
+      },
+    });
+  }
+</script>
+```
+
+### React, cuando lo necesito
+
+Para los rayos de luz en WebGL, que venían como un componente de React, React funciona bien como isla. Astro se encarga de la página y React del widget.
+
+Un problema fue llevar el tema al código que dibuja sus propios píxeles. El canvas de la cuadrícula de puntos no se entera cuando cambia el modo oscuro, así que un `MutationObserver` vigila la clase de `<html>` y lo vuelve a dibujar:
+
+```typescript
+const themeObserver = new MutationObserver(requestDraw);
+themeObserver.observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ["class"],
+});
+```
+
+No depende de ningún framework, así que esas mismas líneas servirían dentro de una isla de React.
+
+## Colecciones de contenido
+
+Las colecciones de contenido son de lo que más me gusta de Astro. Defines un esquema, y Astro valida y tipa cada archivo Markdown durante el build:
+
+```typescript
+const projects = defineCollection({
+  loader: glob({ base: "./src/content/projects", pattern: "**/*.{md,mdx}" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    image: z.string(),
+    tags: z.array(z.string()),
+    url: z.string().optional(),
+    repo: z.string().optional(),
+  }),
+});
+```
+
+Si falta un campo del frontmatter o tiene el tipo equivocado, el build falla con un error claro en vez de romperse en producción. Eso importa en mi sitio bilingüe, donde el contenido vive en las carpetas `en/` y `es/` y las dos versiones tienen que cumplir el mismo esquema.
+
+## Traducciones
+
+Astro maneja las rutas por idioma en su configuración, pero no trae nada para traducir los textos de la interfaz. Al principio me pareció una carencia. En la práctica me gustó escribir el mío: un pequeño sistema tipado de unas 25 líneas.
+
+```typescript
+export type TranslationKey = keyof typeof en;
+
+export function useTranslations(locale: Locale) {
+  return function t(key: TranslationKey): string {
+    return languages[locale][key] ?? languages[defaultLocale][key] ?? key;
+  };
+}
+```
+
+El archivo en inglés define el tipo `TranslationKey`. Si agrego una clave en `en.ts` y la olvido en `es.ts`, TypeScript no se queja y la página muestra el texto en inglés, así que una prueba unitaria verifica que los dos archivos tengan las mismas claves. Si escribo mal una clave en un componente, la revisión de tipos falla antes de que el cambio se pueda integrar.
+
+Las rutas con prefijo de idioma (`/projects/portfolio` y `/es/projects/portfolio`) salen de las páginas basadas en archivos de Astro más un bloque `i18n` en la configuración, sin middleware.
+
+## Transiciones entre páginas
+
+Activar las View Transitions de Astro requiere un solo componente en el head:
+
+```astro
+<ClientRouter />
+```
+
+Con eso tienes navegación al estilo de una SPA, con cambios de página animados. Para transformar un elemento de una página en otro de la siguiente, les pones el mismo `transition:name`:
+
+```astro
+<!-- En la tarjeta del proyecto -->
+<img transition:name={`project-img-${slug}`} ... />
+
+<!-- En la página del proyecto: con el mismo nombre, Astro pasa de una a otra -->
+<img transition:name={`project-img-${slug}`} ... />
+```
+
+La imagen del proyecto crece y se mueve de la tarjeta a la página de detalle sin una librería de animación ni cálculos FLIP a mano.
+
+<Clip
+  title="De la tarjeta al caso de estudio"
+  subtitle="Primero a velocidad normal y después cinco veces más lento."
+  src={transition}
+  poster={transitionPoster}
+  label="Grabación de pantalla: al hacer clic en la tarjeta de RecoAgua, su imagen crece y se mueve hasta su lugar en el caso de estudio mientras el resto de la página se desvanece"
+/>
+
+El detalle es que, con las transiciones activas, los scripts de tipo módulo se ejecutan una sola vez, así que cualquier preparación del DOM tiene que engancharse a `astro:page-load`:
+
+```javascript
+function initOrbitalHero() {
+  /* ... */
+}
+
+// Se dispara en la primera carga y después de cada navegación en el cliente.
+document.addEventListener("astro:page-load", initOrbitalHero);
+```
+
+Cuando me acostumbré a ese patrón, dejé de tener problemas con eso.
+
+## Con qué tropecé
+
+### Estilos con alcance local
+
+Astro limita por defecto los bloques `<style>` a su componente, así que el CSS global que esperas que llegue a los componentes hijos no llega. `is:global` lo resuelve, pero cada vez tienes que decidir entre usarlo o recurrir a clases de Tailwind.
+
+### Islas de React aisladas
+
+Las islas no comparten el contexto de React, porque cada una es su propia aplicación pequeña. Es a propósito, y significa que dos islas que necesitan compartir estado tienen que comunicarse con eventos del DOM o un observable. Yo solo tengo una isla, así que aquí no me afectó, pero conviene saberlo antes de empezar.
+
+### Errores de build confusos
+
+Cuando falla el esquema de una colección o una ruta de importación está mal, el error a veces apunta a archivos generados en vez de a tu código. Ha mejorado, pero de vez en cuando todavía toca buscar el problema real en el grafo de módulos de Vite.
+
+## Los números
+
+PageSpeed Insights en la página de inicio, 2 de noviembre de 2026 (Lighthouse 13.6, datos de laboratorio):
+
+| Métrica                  | Móvil | Escritorio |
+| ------------------------ | ----- | ---------- |
+| Rendimiento              | 100   | 100        |
+| Accesibilidad            | 100   | 100        |
+| Buenas prácticas         | 100   | 100        |
+| SEO                      | 100   | 100        |
+| First Contentful Paint   | 0,9 s | 0,3 s      |
+| Largest Contentful Paint | 1,7 s | 0,6 s      |
+
+La prueba móvil emula un Moto G Power con una conexión 4G lenta. El 18 de diciembre puse Cloudflare delante del servidor, y en móvil se mantuvo el 100 en todas las categorías, con el Largest Contentful Paint en 1,4 s. La página de inicio envía 34 KB de JavaScript comprimido antes de hacer scroll, y un build de producción de todas las páginas tarda unos segundos.
+
+Para un sitio con animaciones en GSAP, una cuadrícula de puntos en canvas, efectos WebGL, modo oscuro y dos idiomas, estoy contento con eso. Costó algo de trabajo: precargué la imagen del hero, serví WebP optimizado, pasé las fuentes a woff2 y corregí algunos problemas de contraste y de texto alternativo antes de que todas las categorías llegaran a 100. Aun así, el sitio ya era rápido con la configuración por defecto de Astro, y todo eso fue afinar.
+
+## ¿Lo usaría para todo?
+
+No. Astro rinde mejor en sitios centrados en el contenido, donde casi toda la página es estática y las partes interactivas son pequeñas: portafolios, blogs, documentación, páginas de marketing y de aterrizaje.
+
+SaveSphere, mi aplicación de finanzas personales, está hecha con SvelteKit. Allí casi todos los componentes necesitan estado y la página es más aplicación que documento, así que las islas más bien estorbarían.
+
+Para este portafolio fue la decisión correcta. El sitio es rápido por defecto y solo tiene interactividad donde yo la puse.
+
+Si estás construyendo algo que es sobre todo contenido con un poco de interactividad, prueba Astro. Enviar menos y agregar solo lo que cada página necesita es como ya me gusta trabajar, y en Astro eso viene por defecto.

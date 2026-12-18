@@ -83,6 +83,7 @@ for (const theme of themes) {
         ["case-study", "/projects/portfolio/"],
         ["case-study-es", "/es/projects/savesphere/"],
         ["blog-post", "/blog/why-i-chose-astro/"],
+        ["blog-post-es", "/es/blog/why-i-built-murmur/"],
         ["404", "/this-page-does-not-exist"],
       ]) {
         await open(page, path);

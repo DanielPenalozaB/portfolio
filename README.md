@@ -39,7 +39,7 @@ src/
 ├── cv/              # CV document rendered to PDF at build time
 ├── og/              # Social cards rendered to JPEG at build time
 ├── content/
-│   ├── blog/        # Blog posts (Markdown)
+│   ├── blog/        # Blog posts, in en/ and es/ (same file name in both); MDX with the charts and diagrams in components/viz
 │   └── projects/
 │       ├── en/      # English project content
 │       └── es/      # Spanish project content
@@ -83,7 +83,7 @@ Open [localhost:4321](http://localhost:4321).
 - **End-to-end** (`tests/e2e`, Playwright): runs against the production build on a desktop and a touch phone. It checks every page in the sitemap (status, `lang`, one `h1`, no console errors), internal links, the 404 page, WCAG 2.2 AA with axe in light and dark mode, the Experience hover/keyboard/touch behaviour, navigation, theme, the CV downloads and the hero dot grid returning to rest.
 - **Performance budget** (`tests/e2e/budget.spec.ts`): the homepage, a case study and the blog post must stay under set sizes for JavaScript (before and after scrolling), HTML, CSS, images, fonts and request count. Sizes don't vary between runs like Lighthouse scores do, so a PR that makes a page heavier fails. Raise a limit on purpose in the PR that needs it.
 
-- **Visual snapshots** (`tests/visual`): pictures of every homepage section, a case study in each language, the blog post and the 404 page, in light and dark, on desktop and a phone (50 images). Fonts render differently on each OS, so the snapshots are made and compared only in the official Playwright Linux image, locally through Docker and in CI as a container job. The clock is frozen and the canvases hidden, so runs match pixel for pixel. After a deliberate design change, run `npm run build` and `npm run test:visual:update`, look at the new images and commit them with the change.
+- **Visual snapshots** (`tests/visual`): pictures of every homepage section, a case study and a blog post in each language and the 404 page, in light and dark, on desktop and a phone (54 images). Fonts render differently on each OS, so the snapshots are made and compared only in the official Playwright Linux image, locally through Docker and in CI as a container job. The clock is frozen and the canvases hidden, so runs match pixel for pixel. After a deliberate design change, run `npm run build` and `npm run test:visual:update`, look at the new images and commit them with the change.
 
 Run `npx playwright install chromium` once before the first end-to-end run.
 

@@ -1,0 +1,54 @@
+---
+/** Two columns joined by arrows: each item on the left leads to the one on its right. */
+import Figure from "./Figure.astro";
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  /** Column names, e.g. ["What I needed", "What the app does"]. */
+  headers: [string, string];
+  pairs: { from: string; to: string }[];
+}
+
+const { title, subtitle, headers, pairs } = Astro.props;
+---
+
+<Figure title={title} subtitle={subtitle}>
+  <div
+    class="mb-2 hidden grid-cols-[2fr_1.5rem_3fr] gap-2 text-[11px] font-semibold tracking-wide text-[color:var(--viz-text-3)] uppercase sm:grid"
+    aria-hidden="true"
+  >
+    <span>{headers[0]}</span>
+    <span></span>
+    <span>{headers[1]}</span>
+  </div>
+  <ul class="flex flex-col gap-4 sm:gap-2" role="list">
+    {pairs.map((p) => (
+      <li class="grid grid-cols-1 items-stretch gap-1 sm:grid-cols-[2fr_1.5rem_3fr] sm:gap-2">
+        <span class="flex items-center rounded-xl border border-[color:var(--viz-border)] bg-[color:var(--viz-surface)] px-4 py-3 text-sm font-semibold text-[color:var(--viz-text)]">
+          {p.from}
+        </span>
+        <svg
+          viewBox="0 0 20 20"
+          class="h-5 w-5 rotate-90 self-center justify-self-center sm:rotate-0"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 10h11m0 0-4-4m4 4-4 4"
+            stroke="var(--viz-1)"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span
+          class="flex items-center rounded-xl border border-[color:var(--viz-border)] bg-[color:var(--viz-surface)] px-4 py-3 text-sm text-[color:var(--viz-text-2)]"
+          style="border-left:3px solid var(--viz-1)"
+        >
+          {p.to}
+        </span>
+      </li>
+    ))}
+  </ul>
+</Figure>

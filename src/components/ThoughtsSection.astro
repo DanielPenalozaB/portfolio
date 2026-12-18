@@ -1,5 +1,4 @@
 ---
-import { getCollection } from "astro:content";
 import ThoughtCard from "./ThoughtCard.astro";
 import {
   getLocaleFromUrl,
@@ -7,13 +6,12 @@ import {
   useTranslations,
   type Locale,
 } from "../i18n";
+import { getPosts } from "../utils/posts";
 
 const locale: Locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 
-const posts = (await getCollection("blog"))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+const posts = (await getPosts(locale)).slice(0, 3);
 ---
 
 <section

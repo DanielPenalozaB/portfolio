@@ -1,0 +1,111 @@
+---
+/**
+ * Illustration (not data): a meeting's timeline above the listener's. The listener is
+ * still on the previous point when a request goes by, so it never reaches their lane.
+ */
+import Figure from "./Figure.astro";
+
+interface Props {
+  title: string;
+  subtitle: string;
+  /** Names of the two lanes. */
+  meeting: string;
+  listener: string;
+  /** Legend: a discussion point, the request, and the moment it's missed. */
+  point: string;
+  request: string;
+  missed: string;
+  /** The whole picture in words, for screen readers. */
+  description: string;
+}
+
+const {
+  title,
+  subtitle,
+  meeting,
+  listener,
+  point,
+  request,
+  missed,
+  description,
+} = Astro.props;
+
+// Start and end of each block, in % of the timeline.
+const lanes = [
+  {
+    name: meeting,
+    blocks: [
+      { id: "1", from: 0, to: 26 },
+      { id: "2", from: 26, to: 48 },
+      { id: "?", from: 48, to: 64, request: true },
+      { id: "3", from: 64, to: 100 },
+    ],
+  },
+  {
+    name: listener,
+    blocks: [
+      { id: "1", from: 0, to: 34 },
+      { id: "2", from: 34, to: 72 },
+      { id: "3", from: 72, to: 100 },
+    ],
+  },
+];
+---
+
+<Figure title={title} subtitle={subtitle}>
+  <div role="img" aria-label={description} class="relative flex flex-col gap-4">
+    {lanes.map((lane) => (
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-[color:var(--viz-text-2)]">
+          {lane.name}
+        </span>
+        <div class="relative h-11">
+          {lane.blocks.map((b) => (
+            <span
+              class="viz-mark absolute inset-y-0 flex items-center justify-center rounded-lg text-sm font-semibold"
+              style={`left:${b.from}%;width:calc(${b.to - b.from}% - 3px);${
+                b.request
+                  ? "background:var(--viz-2);color:var(--viz-2-ink)"
+                  : "background:var(--viz-track);color:var(--viz-text);box-shadow:inset 0 0 0 1px var(--viz-muted)"
+              }`}
+            >
+              {b.id}
+            </span>
+          ))}
+          {lane.name === listener && (
+            <span
+              class="absolute -inset-y-1 rounded-lg border-2 border-dashed"
+              style="left:48%;width:calc(16% - 3px);border-color:var(--viz-2)"
+            />
+          )}
+        </div>
+      </div>
+    ))}
+  </div>
+  <ul
+    class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[color:var(--viz-text-2)]"
+    role="list"
+  >
+    <li class="inline-flex items-center gap-2">
+      <span
+        class="viz-mark inline-block h-3 w-3 rounded-[3px]"
+        style="background:var(--viz-track);box-shadow:inset 0 0 0 1px var(--viz-muted)"
+      ></span>
+      {point}
+    </li>
+    <li class="inline-flex items-center gap-2">
+      <span
+        class="viz-mark inline-block h-3 w-3 rounded-[3px]"
+        style="background:var(--viz-2)"
+      ></span>
+      {request}
+    </li>
+    <li class="inline-flex items-center gap-2">
+      <span
+        class="inline-block h-3 w-3 rounded-[3px] border-2 border-dashed"
+        style="border-color:var(--viz-2)"
+      ></span>
+      {missed}
+    </li>
+  </ul>
+</Figure>

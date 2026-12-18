@@ -1,10 +1,16 @@
 ---
 title: "Why I Chose Astro and Why I'd Do It Again"
-description: "A deep dive into building with Astro: the performance wins, the island architecture, and how it plays beautifully with React, GSAP, TailwindCSS and everything in between."
+description: "What building my portfolio with Astro was like: how little JavaScript it ships, when I use islands, how it works with React, GSAP and Tailwind, and what tripped me up."
 pubDate: "May 01 2026"
 updatedDate: "Dec 18 2026"
-heroImage: "../../assets/blog/why-i-chose-astro-cover.png"
+heroImage: "../../../assets/blog/why-i-chose-astro-cover.png"
 ---
+
+import SegmentedBar from "../../../components/viz/SegmentedBar.astro";
+import PageMap from "../../../components/viz/PageMap.astro";
+import Clip from "../../../components/viz/Clip.astro";
+import transition from "../../../assets/blog/page-transition-en.webm";
+import transitionPoster from "../../../assets/blog/page-transition-en.png";
 
 When I started planning my portfolio, I wanted something fast and polished that was also interesting to build, without fighting a framework the whole way. I looked at Next.js, SvelteKit, and plain HTML with a build tool, and picked Astro. A couple of weeks in, it already felt like one of the best technical decisions I'd made, and I still think so.
 
@@ -26,6 +32,16 @@ const greeting = "Hi, I'm Daniel";
 
 A React component that rendered the same static text would still send the React runtime to hydrate it. Astro doesn't.
 
+<SegmentedBar
+  title="The homepage's JavaScript, by when it loads"
+  subtitle="KB, gzipped. Visitors who never reach the Projects section don't download the second part."
+  headers={["Part", "KB", "Share"]}
+  parts={[
+    { label: "On first load: GSAP, dot grid, router", value: 34 },
+    { label: "On scroll: React and the WebGL light rays", value: 82 },
+  ]}
+/>
+
 ## Islands
 
 The feature I lean on most is islands: you can mix frameworks on one page, and each interactive component hydrates on its own. My portfolio uses Astro components for everything static (header, footer, layout, sections), React for the WebGL light rays, and plain `<script>` tags for the GSAP animations, the canvas dot grid and the dark mode toggle.
@@ -37,9 +53,33 @@ A React island loads only when it's needed:
 <LightRays client:visible raysOrigin="top-left" followMouse={true} />
 ```
 
-With `client:visible`, the light rays don't start loading until the user scrolls to the Projects section, and pages without them, like blog posts, ship no React at all. Frameworks that hydrate the whole page don't give you that kind of control.
+With `client:visible`, the light rays don't start loading until the user scrolls to the Projects section, and pages without them, like blog posts, ship no React at all.
 
-The dot grid behind the hero started as a React island too. Then I noticed the homepage was downloading React before anyone scrolled, just to draw a canvas, so I rewrote it as a plain script. Sometimes the best island is no island.
+<PageMap
+  title="What each part of my homepage needs"
+  subtitle="Everything is HTML from the build. The fade-in and page router are shared by all of it, and only some parts add more."
+  kinds={{
+    static: "Nothing more",
+    script: "Plain script",
+    island: "React island",
+  }}
+  sections={[
+    { name: "Header", kind: "script", text: "theme and mobile menu" },
+    { name: "Hero", kind: "script", text: "dot grid, orbits, profile card" },
+    {
+      name: "Projects",
+      kind: "island",
+      text: "light rays; the cards are static",
+    },
+    { name: "Tools", kind: "script", text: "icon effects" },
+    { name: "Experience", kind: "script", text: "opening each role" },
+    { name: "Certificates", kind: "static" },
+    { name: "Blog", kind: "static" },
+    { name: "Footer", kind: "static" },
+  ]}
+/>
+
+The dot grid behind the hero started as a React island too. Then I noticed the homepage was downloading React before anyone scrolled, just to draw a canvas, so I rewrote it as a plain script.
 
 ## Working with my other libraries
 
@@ -57,21 +97,25 @@ I use Tailwind v4 through its Vite plugin, and it works the same way it would in
 
 ### GSAP
 
-GSAP runs fine inside Astro's `<script>` tags. Astro bundles them as standard ES modules, so tree-shaking works and you only import what you use. The orbital animations in my hero are plain GSAP with no React wrapper:
+GSAP runs fine inside Astro's `<script>` tags. Astro bundles them as standard ES modules, so there's no wrapper to install. The orbits in my hero are CSS animations, and GSAP eases their speed when you hover over a ring:
 
 ```astro
 <script>
   import gsap from "gsap";
 
-  const arms = document.querySelectorAll(".orbit-arm");
-  arms.forEach((arm) => {
-    gsap.to(arm, {
-      rotation: "+=360",
-      duration: parseFloat(arm.dataset.speed),
-      repeat: -1,
-      ease: "none",
+  // A ring is { rate, animations }: its current speed and its CSS animations.
+  function setRingRate(ring, rate) {
+    gsap.to(ring, {
+      rate,
+      duration: 0.6,
+      overwrite: true,
+      onUpdate: () => {
+        ring.animations.forEach((animation) => {
+          animation.playbackRate = ring.rate;
+        });
+      },
     });
-  });
+  }
 </script>
 ```
 
@@ -79,22 +123,17 @@ GSAP runs fine inside Astro's `<script>` tags. Astro bundles them as standard ES
 
 For the WebGL light rays, which came as a React component, React works well as an island. Astro handles the page and React handles the widget.
 
-One problem was getting the theme into code that Astro doesn't render, like an island or the canvas script. They don't know when dark mode toggles. I solved it with a `MutationObserver` that watches the class on `<html>`; in a React island it looks like this:
+One problem was getting the theme into code that draws its own pixels. The dot grid's canvas doesn't know when dark mode toggles, so a `MutationObserver` watches the class on `<html>` and redraws it:
 
-```jsx
-useEffect(() => {
-  const observer = new MutationObserver(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-  });
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["class"],
-  });
-  return () => observer.disconnect();
-}, []);
+```typescript
+const themeObserver = new MutationObserver(requestDraw);
+themeObserver.observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ["class"],
+});
 ```
 
-It isn't pretty, but it's reliable and doesn't depend on any framework.
+It doesn't depend on any framework, so the same few lines would work inside a React island.
 
 ## Content collections
 
@@ -118,7 +157,7 @@ If a frontmatter field is missing or has the wrong type, the build fails with a 
 
 ## Translations
 
-Astro handles locale routing in its config, but it has nothing built in for translating interface strings. That looked like a gap at first. In practice I liked writing my own: a small typed system of about 50 lines.
+Astro handles locale routing in its config, but it has nothing built in for translating interface strings. That looked like a gap at first. In practice I liked writing my own: a small typed system of about 25 lines.
 
 ```typescript
 export type TranslationKey = keyof typeof en;
@@ -130,7 +169,7 @@ export function useTranslations(locale: Locale) {
 }
 ```
 
-The English locale defines the `TranslationKey` type. If I add a key to `en.ts` and forget it in `es.ts`, TypeScript won't complain, but the fallback chain shows the English string instead. If I mistype a key in a component, the build fails.
+The English locale defines the `TranslationKey` type. If I add a key to `en.ts` and forget it in `es.ts`, TypeScript won't complain and the page shows the English string, so a unit test checks that both files have the same keys. If I mistype a key in a component, the type check fails before the change can be merged.
 
 The locale-prefixed routes (`/projects/portfolio` and `/es/projects/portfolio`) come straight from Astro's file-based pages plus one `i18n` block in the config, with no middleware.
 
@@ -154,21 +193,28 @@ That gives you SPA-style navigation with animated page changes. To morph an elem
 
 The project image scales and moves from the card to the detail page without an animation library or manual FLIP calculations.
 
+<Clip
+  title="From the card to the case study"
+  subtitle="First at normal speed, then slowed down five times."
+  src={transition}
+  poster={transitionPoster}
+  label="Screen recording: clicking the RecoAgua card makes its image grow and move into place at the top of the case study while the rest of the page fades"
+/>
+
 The catch is that module scripts only run once when view transitions are on, so any DOM setup has to hook into `astro:page-load`:
 
 ```javascript
 function initOrbitalHero() {
   /* ... */
 }
-initOrbitalHero();
+
+// Fires on the first load and after every client-side navigation.
 document.addEventListener("astro:page-load", initOrbitalHero);
 ```
 
 Once I got used to that pattern, I stopped running into problems with it.
 
 ## What tripped me up
-
-A few things caught me off guard.
 
 ### Scoped styles
 
@@ -195,7 +241,7 @@ PageSpeed Insights on the homepage, November 2, 2026 (Lighthouse 13.6, lab data)
 | First Contentful Paint   | 0.9 s  | 0.3 s   |
 | Largest Contentful Paint | 1.7 s  | 0.6 s   |
 
-Mobile runs on an emulated Moto G Power with slow 4G throttling. The homepage ships 34 KB of gzipped JavaScript before you scroll, and a production build of all the pages takes a few seconds.
+Mobile runs on an emulated Moto G Power with slow 4G throttling. On December 18 I put Cloudflare in front of the server, and mobile stayed at 100 in every category, with the largest paint down to 1.4 s. The homepage ships 34 KB of gzipped JavaScript before you scroll, and a production build of all the pages takes a few seconds.
 
 For a site with GSAP animations, a canvas dot grid, WebGL effects, dark mode, and two languages, I'm happy with that. It took some work: I preloaded the hero image, served optimized WebP, switched the fonts to woff2, and fixed a few contrast and alt-text issues before every category reached 100. The site was already fast on Astro's defaults, though, so all of that was tuning.
 
@@ -203,8 +249,8 @@ For a site with GSAP animations, a canvas dot grid, WebGL effects, dark mode, an
 
 No. Astro is at its best on content-driven sites, where most of the page is static and the interactive parts are small: portfolios, blogs, documentation, marketing and landing pages.
 
-For a highly interactive app like SaveSphere, my finance tracker, I'd still use SvelteKit or Next.js. When every component needs state and the page is more app than document, islands add overhead without much benefit.
+SaveSphere, my finance tracker, is built with SvelteKit. Almost every component there needs state and the page is more app than document, so islands would mostly get in the way.
 
-For this portfolio it was the right call. The site is fast by default and has interactivity only where I put it. A lot of developer portfolios end up slow because of framework overhead, which is a little ironic for a page meant to show off what you can build.
+For this portfolio it was the right call. The site is fast by default and has interactivity only where I put it.
 
-If you're building something that's mostly content with a bit of interactivity, try Astro. Shipping less and adding only what each page needs is how I already like to work, and Astro makes that the default. It's pleasant to work with, and the ecosystem is mature enough that I never got stuck.
+If you're building something that's mostly content with a bit of interactivity, try Astro. Shipping less and adding only what each page needs is how I already like to work, and Astro makes that the default.

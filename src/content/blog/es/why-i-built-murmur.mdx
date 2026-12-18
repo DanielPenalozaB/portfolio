@@ -1,0 +1,203 @@
+---
+title: "Por qué creé Murmur, una grabadora de reuniones que se queda en mi Mac"
+description: "Trabajo en inglés, y en las reuniones se me escapaba lo que me pedían. No podía usar una aplicación de terceros para mis notas, así que creé una que guarda todo en mi equipo."
+pubDate: "Dec 18 2026"
+heroImage: "../../../assets/blog/why-i-built-murmur-cover-es.png"
+---
+
+import Gallery from "../../../components/viz/Gallery.astro";
+import AttentionGap from "../../../components/viz/AttentionGap.astro";
+import Boundary from "../../../components/viz/Boundary.astro";
+import Dumbbell from "../../../components/viz/Dumbbell.astro";
+import Layers from "../../../components/viz/Layers.astro";
+import PairMap from "../../../components/viz/PairMap.astro";
+import popupLight from "../../../assets/images/projects/murmur/popup-light.png";
+import popupDark from "../../../assets/images/projects/murmur/popup-dark.png";
+import actionsLight from "../../../assets/images/projects/murmur/actions-light.png";
+import actionsDark from "../../../assets/images/projects/murmur/actions-dark.png";
+import notesLight from "../../../assets/images/projects/murmur/notes-light.png";
+import notesDark from "../../../assets/images/projects/murmur/notes-dark.png";
+
+En mi trabajo tengo reuniones con personas que solo hablan inglés. Mi idioma es el español y entiendo inglés, así que seguir la conversación no suele ser el problema. Lo difícil es llevar el hilo. Mientras termino de procesar lo que alguien acaba de decir, la reunión ya avanzó, y puede que entre lo que quedó atrás hubiera una pregunta para mí.
+
+Lo que más se me escapaba eran las tareas. Alguien me pedía algo en medio de una discusión más larga, y yo salía de la llamada sin haberlo registrado como mío, o sabiendo que había algo por hacer pero no quién lo estaba esperando.
+
+<AttentionGap
+  title="Cómo se me pasa una petición"
+  subtitle="Es una ilustración, no una medición."
+  meeting="La reunión"
+  listener="Lo que voy siguiendo"
+  point="Un punto en discusión"
+  request="Alguien me pide algo"
+  missed="Donde se me escapa"
+  description="Dos líneas de tiempo. En la reunión, después de los puntos 1 y 2 viene una petición para mí y luego el punto 3. En la mía, todavía estoy procesando el punto 2 cuando pasa la petición, y me pongo al día en el punto 3."
+/>
+
+## Lo que probé primero
+
+Tomaba notas a mano, pero escribir una cosa mientras escuchas la siguiente es una buena forma de perder las dos. Usé las transcripciones de Teams y Meet. Tienen cada palabra, así que igual me tocaba leer la reunión entera para encontrar las dos líneas que hablaban de mí. El resto del tiempo confiaba en mi memoria, o volvía a preguntar.
+
+Hay buenas aplicaciones para esto, y yo no podía usarlas. Los requisitos de privacidad de mi empresa no permiten enviar las reuniones a un servicio de terceros. Si quería ayuda, tenía que funcionar en mi propio equipo, así que la construí.
+
+<Layers
+  title="Cómo llegué a construirla"
+  layers={[
+    {
+      label: "Lo que probé o consideré",
+      nodes: [
+        { title: "Notas a mano", text: "Me perdía lo que venía después" },
+        {
+          title: "Transcripciones",
+          text: "Cada palabra, y aun así mucho por leer",
+        },
+        { title: "Memoria", text: "Me tocaba volver a preguntar" },
+        {
+          title: "Aplicaciones de terceros",
+          text: "Descartadas por los requisitos de privacidad",
+          muted: true,
+        },
+      ],
+      link: "Lo que quedaba",
+    },
+    {
+      nodes: [
+        {
+          title: "Murmur",
+          text: "Una aplicación que escribe las notas por mí y funciona en mi propio Mac",
+          accent: true,
+        },
+      ],
+    },
+  ]}
+/>
+
+## Lo que necesitaba
+
+Quería cuatro cosas de cada reunión: los puntos principales, las tareas por seguir, quién pidió cada una y suficiente contexto para entrar a la siguiente reunión sobre el mismo tema.
+
+<PairMap
+  title="De lo que necesitaba a lo que hace"
+  headers={["Lo que necesitaba", "Lo que hace Murmur"]}
+  pairs={[
+    {
+      from: "Los puntos principales",
+      to: "Escribe un resumen y las decisiones, cada una enlazada al momento en que se dijo",
+    },
+    {
+      from: "Las tareas por seguir",
+      to: "Reúne las tareas de todas las reuniones en una lista, con las mías primero",
+    },
+    {
+      from: "Quién pidió cada una",
+      to: "Separa las voces después de la llamada y recuerda a las personas que nombro",
+    },
+    {
+      from: "Contexto para la siguiente reunión",
+      to: "Trae lo que sigue pendiente cuando empiezo una nueva",
+    },
+  ]}
+/>
+
+[Murmur](/es/projects/murmur/) es una aplicación para Mac que graba la llamada y mi micrófono, y los transcribe mientras ocurre la reunión. Cuando termina, escribe un resumen, las decisiones, las tareas y las preguntas que quedaron abiertas. Cada punto enlaza al momento en que se dijo, así que si una nota me parece rara puedo volver a escuchar esa parte en vez de confiar en ella.
+
+<Gallery
+  columns={1}
+  shots={[
+    {
+      src: notesLight,
+      dark: notesDark,
+      alt: "Las notas de una reunión en Murmur, con los asistentes, el resumen y las decisiones",
+      caption:
+        "Notas de una reunión de ejemplo. Los tiempos junto a cada punto abren la grabación en ese momento.",
+    },
+  ]}
+/>
+
+### Mis tareas en un solo lugar
+
+Las tareas de todas las reuniones van a una sola lista, con las mías primero y las vencidas marcadas. La gente no siempre dice mi nombre completo, así que Murmur conoce las distintas formas en que me llaman y marca esas tareas como mías.
+
+<Gallery
+  columns={1}
+  shots={[
+    {
+      src: actionsLight,
+      dark: actionsDark,
+      alt: "Tareas de varias reuniones en Murmur, con la cita donde se acordó una de ellas",
+      caption:
+        "Tareas de reuniones de ejemplo. Cada una muestra qué se dijo y quién lo dijo.",
+    },
+  ]}
+/>
+
+### Quién lo pidió
+
+Una tarea sirve mucho menos si no sé quién la está esperando. Después de la llamada, Murmur separa las voces del otro lado. Le pongo nombre a una persona una vez, y la próxima vez que oye esa voz me sugiere el nombre.
+
+Esta es la parte que todavía se equivoca. En reuniones grandes encuentra menos hablantes que personas: en una reunión diaria con unos 19 asistentes encontró 15. Me pide confirmar el nombre en vez de decidir por su cuenta, y me avisa cuando un nombre y una voz no parecen coincidir.
+
+<Dumbbell
+  title="Hablantes encontrados frente a personas en la reunión"
+  subtitle="Tres reuniones diarias recientes. El número de asistentes es aproximado."
+  legend={["Hablantes encontrados", "Asistentes"]}
+  labelHeader="Reunión"
+  min={0}
+  max={20}
+  ticks={[0, 5, 10, 15, 20]}
+  rows={[
+    { label: "Reunión 1", from: 15, to: 19 },
+    { label: "Reunión 2", from: 12, to: 15 },
+    { label: "Reunión 3", from: 12, to: 16 },
+  ]}
+/>
+
+### Contexto para la siguiente reunión
+
+Cuando empiezo una reunión en el mismo cuaderno que una anterior, Murmur me muestra lo que sigue pendiente. Elijo lo que importa, y las notas nuevas incluyen una sección que le da seguimiento. También puedo buscar en todas las reuniones, y cada una queda guardada como un archivo Markdown en una carpeta de mi Mac.
+
+## Todo en mi equipo
+
+El audio nunca sale del computador. La transcripción corre en el Mac con Whisper, y las notas las escribe un modelo de lenguaje que también corre ahí. Si lo prefieres, puedes conectar una clave de Claude o Gemini, y entonces ese servicio recibe el texto de la reunión, pero está desactivado a menos que lo elijas.
+
+<Boundary
+  title="Lo que se queda en el Mac"
+  insideLabel="En mi Mac"
+  inside={[
+    { title: "Audio", text: "La llamada y mi micrófono" },
+    { title: "Transcripción", text: "La escribe Whisper" },
+    { title: "Voces", text: "Con lo que Murmur reconoce a las personas" },
+    {
+      title: "Notas",
+      text: "Las escribe un modelo local y se guardan en Markdown",
+    },
+  ]}
+  crossing="Solo si lo activas: el texto de la reunión, nunca el audio"
+  outsideLabel="Afuera, opcional"
+  outside={{
+    title: "Claude o Gemini",
+    text: "Con tu propia clave de API, en vez del modelo local",
+  }}
+/>
+
+Guardar todo en el equipo responde a dónde van los datos. No responde si puedes grabar. Antes de grabar una reunión con Murmur o con cualquier otra herramienta, avísales a las personas que participan, y revisa las reglas de tu empresa y la ley del lugar donde estás. Murmur puede notar que empezó una llamada y ofrecerte grabarla, pero no graba nada hasta que aceptas.
+
+<Gallery
+  columns={1}
+  shots={[
+    {
+      src: popupLight,
+      dark: popupDark,
+      alt: "La tarjeta de Murmur: reunión de Microsoft Teams usando tu micrófono, con un botón para grabar y otro para cerrarla",
+      caption:
+        "Murmur notó una llamada. Si cierras la tarjeta, no se graba nada.",
+    },
+  ]}
+/>
+
+## Qué cambió para mí
+
+Se me escapan menos tareas. Cuando alguien me pide algo, termina en una lista con la cita al lado, aunque yo no lo haya captado en el momento.
+
+También escucho más. No tengo que escribir todo mientras la gente habla, así que puedo prestar atención a la conversación.
+
+Si trabajas en tu segundo idioma, quizás esto te suene. Murmur se puede descargar gratis para Macs con Apple silicon [en GitHub](https://github.com/DanielPenalozaB/murmur), y el [caso de estudio](/es/projects/murmur/) explica cómo funciona por dentro y los problemas que tuve que resolver en el camino.

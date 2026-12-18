@@ -33,14 +33,19 @@ export const getStaticPaths = (async () => {
     // Posts with a cover image share that instead (see BlogPost.astro).
     ...posts
       .filter((post) => !post.data.heroImage)
-      .map((post) => ({
-        params: { path: `blog/${post.id}` },
-        props: {
-          eyebrow: "Blog",
-          title: post.data.title,
-          description: post.data.description,
-        } satisfies CardData,
-      })),
+      .map((post) => {
+        const [locale, slug] = post.id.split("/") as ["en" | "es", string];
+        return {
+          params: {
+            path: locale === "en" ? `blog/${slug}` : `es/blog/${slug}`,
+          },
+          props: {
+            eyebrow: "Blog",
+            title: post.data.title,
+            description: post.data.description,
+          } satisfies CardData,
+        };
+      }),
   ];
 }) satisfies GetStaticPaths;
 

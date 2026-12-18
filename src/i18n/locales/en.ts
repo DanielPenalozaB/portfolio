@@ -43,7 +43,6 @@ export default {
   "thoughts.readMore": "Read more",
   "thoughts.viewAll": "View all posts",
   "blog.title": "Blog",
-  "blog.englishOnly": "Articles are written in English.",
   "blog.lastUpdated": "Last updated on",
   "footer.madeWith": "Made with",
   "footer.andPassion": "and passion",
