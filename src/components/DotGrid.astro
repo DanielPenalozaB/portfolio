@@ -107,6 +107,8 @@ const config = JSON.stringify({
     const pointer = {
       x: -1e6,
       y: -1e6,
+      clientX: -1e6,
+      clientY: -1e6,
       lastTime: 0,
       lastX: 0,
       lastY: 0,
@@ -121,7 +123,11 @@ const config = JSON.stringify({
       const baseRgb = hexToRgb(baseColor);
       const proxSq = cfg.proximity * cfg.proximity;
 
-      ctx.clearRect(0, 0, width, height);
+      // The buffer is width*dpr by height*dpr, so clear it in device pixels with the
+      // identity transform. Clearing only width x height left old frames on screen
+      // (trails) everywhere outside the top-left quarter on a 2x display.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const dot of dots) {
         const dx = dot.cx - pointer.x;
         const dy = dot.cy - pointer.y;
@@ -136,9 +142,14 @@ const config = JSON.stringify({
           fill = `rgb(${r},${g},${b})`;
         }
 
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.scale(dpr, dpr);
-        ctx.translate(dot.cx + dot.xOffset, dot.cy + dot.yOffset);
+        ctx.setTransform(
+          dpr,
+          0,
+          0,
+          dpr,
+          (dot.cx + dot.xOffset) * dpr,
+          (dot.cy + dot.yOffset) * dpr,
+        );
         ctx.fillStyle = fill;
         ctx.fill(circle);
       }
@@ -231,6 +242,15 @@ const config = JSON.stringify({
     };
 
     const onMove = (e: MouseEvent) => {
+      // Always track the position, so the highlight ends where the pointer stops; only
+      // the push effect below is throttled.
+      pointer.clientX = e.clientX;
+      pointer.clientY = e.clientY;
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      requestDraw();
+
       const now = performance.now();
       if (now - pointer.lastMove < MOVE_THROTTLE_MS) return;
       pointer.lastMove = now;
@@ -247,11 +267,6 @@ const config = JSON.stringify({
       pointer.lastTime = now;
       pointer.lastX = e.clientX;
       pointer.lastY = e.clientY;
-
-      const rect = canvas.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
-      requestDraw();
 
       if (!visible || speed <= cfg.speedTrigger) return;
       for (const dot of dots) {
@@ -287,12 +302,30 @@ const config = JSON.stringify({
       }
     };
 
+    // When the pointer leaves the window, drop the highlight instead of freezing it.
+    const onLeave = (e: MouseEvent) => {
+      if (e.relatedTarget) return;
+      pointer.x = pointer.y = pointer.clientX = pointer.clientY = -1e6;
+      requestDraw();
+    };
+
+    // Scrolling moves the grid under a still pointer, so follow it.
+    const onScroll = () => {
+      if (pointer.clientX < -1e5 || !visible) return;
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = pointer.clientX - rect.left;
+      pointer.y = pointer.clientY - rect.top;
+      requestDraw();
+    };
+
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
     if (!reducedMotion) {
       window.addEventListener("mousemove", onMove, { passive: true });
       window.addEventListener("click", onClick);
+      document.addEventListener("mouseout", onLeave);
+      window.addEventListener("scroll", onScroll, { passive: true });
     }
 
     return () => {
@@ -303,6 +336,8 @@ const config = JSON.stringify({
       dots.forEach((dot) => gsap.killTweensOf(dot));
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("click", onClick);
+      document.removeEventListener("mouseout", onLeave);
+      window.removeEventListener("scroll", onScroll);
     };
   }
 
