@@ -100,8 +100,6 @@ const config = JSON.stringify({
     circle.arc(0, 0, cfg.dotSize / 2, 0, Math.PI * 2);
 
     let dots: Dot[] = [];
-    let width = 0;
-    let height = 0;
     let visible = true;
     let frame = 0;
     const pointer = {
@@ -165,8 +163,6 @@ const config = JSON.stringify({
 
     // ResizeObserver reports the size without forcing a synchronous layout.
     const buildGrid = (w: number, h: number) => {
-      width = w;
-      height = h;
       dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
