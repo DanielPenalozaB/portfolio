@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { getLocaleFromUrl, useTranslations, type Locale } from "../i18n";
+import { ogImagePath } from "../og/card";
 import { getProjectImage } from "../utils/images";
 import Layout from "./Layout.astro";
 
@@ -18,7 +19,11 @@ const slug = project.id.split("/").pop() || "";
 const optimizedImage = await getProjectImage(image);
 ---
 
-<Layout title={title} description={description}>
+<Layout
+  title={title}
+  description={description}
+  ogImagePath={ogImagePath(Astro.url.pathname)}
+>
   <article class="flex min-h-screen flex-col items-center px-6 py-20 sm:px-10">
     <div class="flex w-full max-w-3xl flex-col gap-10">
       <nav class="reveal">

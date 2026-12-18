@@ -29,6 +29,7 @@ Personal portfolio designed in Figma and built with Astro. Features orbital skil
 - Responsive design with mobile navigation and touch interactions
 - SEO optimized with OpenGraph, JSON-LD, canonical URLs, sitemap, and RSS
 - CV generated as a PDF at build time (English and Spanish) from the same data as the Experience section (`src/data/experience.ts`, `src/data/cv.ts`, rendered by `src/cv`)
+- A social card (Open Graph image) for each case study in both languages, generated at build time with Satori and sharp (`src/og`, served from `/og/…`), so shared links show the right project
 
 ## Project Structure
 
@@ -36,6 +37,7 @@ Personal portfolio designed in Figma and built with Astro. Features orbital skil
 src/
 ├── components/      # Astro components and the React light rays island
 ├── cv/              # CV document rendered to PDF at build time
+├── og/              # Social cards rendered to JPEG at build time
 ├── content/
 │   ├── blog/        # Blog posts (Markdown)
 │   └── projects/
@@ -75,8 +77,8 @@ Open [localhost:4321](http://localhost:4321).
 
 ## Tests
 
-- **Unit** (`tests/unit`, Vitest): the experience month maths, i18n helpers and locale parity, the data behind the site and the CV (dates, translations, icons, matching case studies), and the CV PDF renderer.
-- **End-to-end** (`tests/e2e`, Playwright): runs against the production build on a desktop and a touch phone. It checks every page in the sitemap (status, `lang`, one `h1`, no console errors), internal links, the 404 page, WCAG 2.2 AA with axe in light and dark mode, the Experience hover/keyboard/touch behaviour, navigation, theme, the CV downloads and the hero dot grid returning to rest.
+- **Unit** (`tests/unit`, Vitest): the experience month maths, i18n helpers and locale parity, the data behind the site and the CV (dates, translations, icons, matching case studies), the CV PDF renderer and the social cards.
+- **End-to-end** (`tests/e2e`, Playwright): runs against the production build on a desktop and a touch phone. It checks every page in the sitemap (status, `lang`, one `h1`, no console errors), internal links, share images, the 404 page, WCAG 2.2 AA with axe in light and dark mode, the Experience hover/keyboard/touch behaviour, navigation, theme, the CV downloads and the hero dot grid returning to rest.
 
 Run `npx playwright install chromium` once before the first end-to-end run.
 
