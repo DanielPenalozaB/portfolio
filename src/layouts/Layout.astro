@@ -14,6 +14,8 @@ interface Props {
   title?: string;
   description?: string;
   image?: ImageMetadata;
+  /** A generated social card for this page; see src/og/card.tsx. */
+  ogImagePath?: string;
   preloadLCP?: boolean;
   /** False when the page has no translated counterpart (e.g. English-only blog posts). */
   hasTranslation?: boolean;
@@ -29,6 +31,7 @@ const {
   title = t("site.title"),
   description = t("site.description"),
   image,
+  ogImagePath,
   preloadLCP = false,
   hasTranslation = true,
   fallbackAltPath = getLocalizedPath("/", altLocale),
@@ -46,6 +49,7 @@ const switchPath = hasTranslation ? altPath : fallbackAltPath;
       title={title}
       description={description}
       image={image}
+      ogImagePath={ogImagePath}
       preloadLCP={preloadLCP}
     />
     {hasTranslation && (
