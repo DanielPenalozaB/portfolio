@@ -32,12 +32,23 @@ interface Props {
 }
 
 const {
-  title, subtitle, source, min, max, ticks, bands, markers = [],
-  headers = ["", ""], decimals = 2,
+  title,
+  subtitle,
+  source,
+  min,
+  max,
+  ticks,
+  bands,
+  markers = [],
+  headers = ["", ""],
+  decimals = 2,
 } = Astro.props;
 const pos = (v: number) => ((v - min) / (max - min)) * 100;
 const f = (v: number) =>
-  v.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  v.toLocaleString(undefined, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
 const colors = ["var(--viz-2)", "var(--viz-1)", "var(--viz-3)"];
 ---
 
@@ -53,11 +64,17 @@ const colors = ["var(--viz-2)", "var(--viz-1)", "var(--viz-3)"];
     ],
   }}
 >
-  <ul class="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[color:var(--viz-text-2)]" role="list">
+  <ul
+    class="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[color:var(--viz-text-2)]"
+    role="list"
+  >
     {
       bands.map((b, i) => (
         <li class="inline-flex items-center gap-2">
-          <span class="viz-mark inline-block h-3 w-3 rounded-[3px]" style={`background:${colors[i]}`} />
+          <span
+            class="viz-mark inline-block h-3 w-3 rounded-[3px]"
+            style={`background:${colors[i]}`}
+          />
           {b.label}
         </li>
       ))
@@ -65,7 +82,11 @@ const colors = ["var(--viz-2)", "var(--viz-1)", "var(--viz-3)"];
   </ul>
 
   <div class="relative mx-2 h-28">
-    <div class="absolute inset-x-0 top-12 h-3 rounded-full" style="background:var(--viz-track)" />
+    <div
+      class="absolute inset-x-0 top-12 h-3 rounded-full"
+      style="background:var(--viz-track)"
+    >
+    </div>
     {
       bands.map((b, i) => (
         <div
@@ -74,24 +95,44 @@ const colors = ["var(--viz-2)", "var(--viz-1)", "var(--viz-3)"];
           tabindex="0"
           aria-label={`${b.label}: ${f(b.from)} – ${f(b.to)}`}
         >
-          <span class="viz-tip" aria-hidden="true">{f(b.from)} – {f(b.to)}</span>
+          <span class="viz-tip" aria-hidden="true">
+            {f(b.from)} – {f(b.to)}
+          </span>
         </div>
       ))
     }
     {
       markers.map((m, i) => (
-        <div class="absolute top-0 flex -translate-x-1/2 flex-col items-center" style={`left:${pos(m.at)}%`}>
-          <span class={`whitespace-nowrap text-[11px] text-[color:var(--viz-text-2)] ${i % 2 ? "translate-y-5" : ""}`}>
+        <div
+          class="absolute top-0 flex -translate-x-1/2 flex-col items-center"
+          style={`left:${pos(m.at)}%`}
+        >
+          <span
+            class={`text-[11px] whitespace-nowrap text-[color:var(--viz-text-2)] ${i % 2 ? "translate-y-5" : ""}`}
+          >
             {m.label} · {f(m.at)}
           </span>
-          <span class={`w-px ${i % 2 ? "mt-5 h-4" : "h-9"}`} style="background:var(--viz-text-3)" />
+          <span
+            class={`w-px ${i % 2 ? "mt-5 h-4" : "h-9"}`}
+            style="background:var(--viz-text-3)"
+          />
         </div>
       ))
     }
-    <div class="absolute inset-x-0 top-[4.25rem] text-[11px] tabular-nums text-[color:var(--viz-text-3)]" aria-hidden="true">
-      {ticks.map((tk) => (
-        <span class="absolute -translate-x-1/2 whitespace-nowrap" style={`left:${pos(tk)}%`}>{f(tk)}</span>
-      ))}
+    <div
+      class="absolute inset-x-0 top-[4.25rem] text-[11px] text-[color:var(--viz-text-3)] tabular-nums"
+      aria-hidden="true"
+    >
+      {
+        ticks.map((tk) => (
+          <span
+            class="absolute -translate-x-1/2 whitespace-nowrap"
+            style={`left:${pos(tk)}%`}
+          >
+            {f(tk)}
+          </span>
+        ))
+      }
     </div>
   </div>
 </Figure>

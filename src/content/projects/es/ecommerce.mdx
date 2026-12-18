@@ -21,13 +21,20 @@ El catálogo, el carrito, las promociones y el checkout funcionan contra la API,
 
 <StatGrid
   stats={[
-    { value: "26", label: "Productos de demostración", note: "Cargados desde el diseño en el primer arranque" },
+    {
+      value: "26",
+      label: "Productos de demostración",
+      note: "Cargados desde el diseño en el primer arranque",
+    },
     { value: "14", label: "Categorías" },
     { value: "3 + 3", label: "Códigos y promociones automáticas" },
-    { value: "5", label: "Endpoints públicos propios", note: "Todos validados con Zod" },
+    {
+      value: "5",
+      label: "Endpoints públicos propios",
+      note: "Todos validados con Zod",
+    },
   ]}
 />
-
 
 ## La tienda
 
@@ -50,14 +57,40 @@ El modelo de contenido de Strapi incluye productos (simples, con variantes o en 
   source="backend/src en el repositorio de ecommerce"
   code
   groups={[
-    { name: "Catálogo", items: ["product", "product-variant", "product-option", "product-option-value"] },
-    { name: "Taxonomía", items: ["category", "brand", "collection", "tag", "skin-concern", "ingredient"] },
+    {
+      name: "Catálogo",
+      items: [
+        "product",
+        "product-variant",
+        "product-option",
+        "product-option-value",
+      ],
+    },
+    {
+      name: "Taxonomía",
+      items: [
+        "category",
+        "brand",
+        "collection",
+        "tag",
+        "skin-concern",
+        "ingredient",
+      ],
+    },
     { name: "Promociones", items: ["promotion", "promotion-code"] },
-    { name: "Comercio", items: ["order", "shipping-method", "sample", "newsletter-subscriber", "review"] },
+    {
+      name: "Comercio",
+      items: [
+        "order",
+        "shipping-method",
+        "sample",
+        "newsletter-subscriber",
+        "review",
+      ],
+    },
     { name: "Contenido", items: ["menu", "page", "homepage", "global"] },
   ]}
 />
-
 
 Unas cuantas reglas mantienen la tienda confiable:
 
@@ -74,44 +107,89 @@ Las promociones pueden ser un porcentaje, un monto fijo, envío gratis, lleve X 
   title="Por lo que pasa una cotización"
   subtitle="POST /api/orders/quote lo ejecuta en el servidor, y el checkout lo vuelve a ejecutar antes de crear la orden."
   steps={[
-    { title: "Inventario", text: "Cada variante del carrito se valida contra el inventario disponible." },
-    { title: "Promociones automáticas", text: "Se aplican primero, según su prioridad." },
-    { title: "Código del cliente", text: "Se aplica después. Un código que no se puede combinar se rechaza con un mensaje." },
-    { title: "Regalos y envío gratis", text: "Siempre se combinan con los demás descuentos." },
-    { title: "Envío, muestras e IVA", text: "Se suman para dar el total, con los descuentos repartidos entre las líneas." },
+    {
+      title: "Inventario",
+      text: "Cada variante del carrito se valida contra el inventario disponible.",
+    },
+    {
+      title: "Promociones automáticas",
+      text: "Se aplican primero, según su prioridad.",
+    },
+    {
+      title: "Código del cliente",
+      text: "Se aplica después. Un código que no se puede combinar se rechaza con un mensaje.",
+    },
+    {
+      title: "Regalos y envío gratis",
+      text: "Siempre se combinan con los demás descuentos.",
+    },
+    {
+      title: "Envío, muestras e IVA",
+      text: "Se suman para dar el total, con los descuentos repartidos entre las líneas.",
+    },
   ]}
 />
 
-
 ## Stack
 
-| Capa        | Tecnología                                                                  |
-| ----------- | --------------------------------------------------------------------------- |
-| Tienda      | Nuxt 4, TypeScript, Tailwind CSS v4, shadcn-vue, Pinia, vee-validate, Zod   |
-| API         | Strapi 5 en TypeScript, validación con Zod                                  |
+| Capa          | Tecnología                                                                |
+| ------------- | ------------------------------------------------------------------------- |
+| Tienda        | Nuxt 4, TypeScript, Tailwind CSS v4, shadcn-vue, Pinia, vee-validate, Zod |
+| API           | Strapi 5 en TypeScript, validación con Zod                                |
 | Base de datos | PostgreSQL en el stack de Docker; bases SQLite desechables en las pruebas |
-| Despliegue  | Docker Compose con Postgres, Strapi, Nuxt y Caddy                           |
-| Calidad     | ESLint de Airbnb, commitlint, lint-staged, CI en GitHub Actions             |
+| Despliegue    | Docker Compose con Postgres, Strapi, Nuxt y Caddy                         |
+| Calidad       | ESLint de Airbnb, commitlint, lint-staged, CI en GitHub Actions           |
 
 <Layers
   title="Despliegue"
   subtitle="Un solo stack de Docker Compose. Caddy sirve la tienda y el CMS desde el mismo dominio."
   layers={[
-    { label: "Entrada", nodes: [{ title: "Caddy", text: "Dominio de la tienda más un subdominio cms., con HTTPS automático" }], link: "Proxy inverso" },
-    { label: "Aplicaciones", nodes: [{ title: "Nuxt 4", text: "Tienda renderizada en el servidor", accent: true }, { title: "Strapi 5", text: "API de comercio headless y administración", accent: true }], link: "SQL" },
-    { label: "Datos", nodes: [{ title: "PostgreSQL", text: "Catálogo, órdenes, promociones y contenido" }] },
+    {
+      label: "Entrada",
+      nodes: [
+        {
+          title: "Caddy",
+          text: "Dominio de la tienda más un subdominio cms., con HTTPS automático",
+        },
+      ],
+      link: "Proxy inverso",
+    },
+    {
+      label: "Aplicaciones",
+      nodes: [
+        {
+          title: "Nuxt 4",
+          text: "Tienda renderizada en el servidor",
+          accent: true,
+        },
+        {
+          title: "Strapi 5",
+          text: "API de comercio headless y administración",
+          accent: true,
+        },
+      ],
+      link: "SQL",
+    },
+    {
+      label: "Datos",
+      nodes: [
+        {
+          title: "PostgreSQL",
+          text: "Catálogo, órdenes, promociones y contenido",
+        },
+      ],
+    },
   ]}
 />
 
-
 ## Pruebas
 
-| Capa                 | Qué cubre                                                              |
-| -------------------- | ---------------------------------------------------------------------- |
-| Unitarias de la API  | El motor de promociones, los esquemas de validación y los datos iniciales |
+| Capa                  | Qué cubre                                                                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Unitarias de la API   | El motor de promociones, los esquemas de validación y los datos iniciales                                                               |
 | Integración de la API | Permisos, catálogo, cotización y checkout, promociones, inventario y moderación, contra un Strapi real con una base de datos desechable |
-| Tienda               | La lógica de variantes, los filtros, el carrito, los formularios y las tarjetas de producto |
-| De punta a punta     | Recorridos de compra, diseño móvil y revisiones de accesibilidad WCAG 2.1 AA con axe, en Playwright |
+| Tienda                | La lógica de variantes, los filtros, el carrito, los formularios y las tarjetas de producto                                             |
+| De punta a punta      | Recorridos de compra, diseño móvil y revisiones de accesibilidad WCAG 2.1 AA con axe, en Playwright                                     |
 
 ## Próximos pasos
 

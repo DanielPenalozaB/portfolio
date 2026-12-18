@@ -37,8 +37,16 @@ The point is to get meeting notes without uploading calls to anyone's server. It
   stats={[
     { value: "4", label: "Releases", note: "Oct 28 to Nov 2, 2026" },
     { value: "38", label: "Merged pull requests" },
-    { value: "~770 MB", label: "Speech models", note: "Downloaded once, run locally" },
-    { value: "0 bytes", label: "Audio uploaded", note: "Cloud LLMs only see text, and only if you opt in" },
+    {
+      value: "~770 MB",
+      label: "Speech models",
+      note: "Downloaded once, run locally",
+    },
+    {
+      value: "0 bytes",
+      label: "Audio uploaded",
+      note: "Cloud LLMs only see text, and only if you opt in",
+    },
   ]}
 />
 
@@ -56,11 +64,38 @@ The point is to get meeting notes without uploading calls to anyone's server. It
   title="The app"
   subtitle="Screenshots from the app's preview mode. They follow this site's light or dark theme."
   shots={[
-    { src: liveLight, dark: liveDark, alt: "Recording a meeting: live transcript on the left, questions answered from it on the right", caption: "Live transcript, with questions answered from it as the meeting happens", wide: true },
-    { src: notesLight, dark: notesDark, alt: "A meeting's notes with attendees, summary and decisions", caption: "Notes written when the meeting ends" },
-    { src: actionsLight, dark: actionsDark, alt: "Action items from several meetings, grouped by when they're due", caption: "Action items from every meeting" },
-    { src: speakersLight, dark: speakersDark, alt: "The speaker directory: people Murmur recognizes by voice", caption: "Speakers recognized by voice" },
-    { src: libraryLight, dark: libraryDark, alt: "All notes, with a preview of the selected meeting", caption: "Every meeting, searchable" },
+    {
+      src: liveLight,
+      dark: liveDark,
+      alt: "Recording a meeting: live transcript on the left, questions answered from it on the right",
+      caption:
+        "Live transcript, with questions answered from it as the meeting happens",
+      wide: true,
+    },
+    {
+      src: notesLight,
+      dark: notesDark,
+      alt: "A meeting's notes with attendees, summary and decisions",
+      caption: "Notes written when the meeting ends",
+    },
+    {
+      src: actionsLight,
+      dark: actionsDark,
+      alt: "Action items from several meetings, grouped by when they're due",
+      caption: "Action items from every meeting",
+    },
+    {
+      src: speakersLight,
+      dark: speakersDark,
+      alt: "The speaker directory: people Murmur recognizes by voice",
+      caption: "Speakers recognized by voice",
+    },
+    {
+      src: libraryLight,
+      dark: libraryDark,
+      alt: "All notes, with a preview of the selected meeting",
+      caption: "Every meeting, searchable",
+    },
   ]}
 />
 
@@ -70,12 +105,30 @@ The point is to get meeting notes without uploading calls to anyone's server. It
   title="From the call to your notes"
   subtitle="Everything up to the notes runs on the Mac. Only the last step can use a cloud LLM, and only if you choose it."
   steps={[
-    { title: "Capture", text: "A Swift helper records the microphone and, through a Core Audio process tap, the call. Each channel arrives as 16 kHz mono audio." },
-    { title: "Detect speech", text: "earshot, a pure-Rust voice detector, cuts the audio into chunks after 600 ms of silence, 15 s at most." },
-    { title: "Transcribe", text: "whisper.cpp runs large-v3-turbo on the GPU through Metal, on a worker thread." },
-    { title: "Live session", text: "A tokio actor appends each line to the transcript in memory and SQLite, and streams it to the interface." },
-    { title: "Split speakers", text: "When you stop, sherpa-onnx separates the other side of the call into individual voices." },
-    { title: "Write notes", text: "The LLM writes the summary, decisions and action items, saved as Markdown in your folder." },
+    {
+      title: "Capture",
+      text: "A Swift helper records the microphone and, through a Core Audio process tap, the call. Each channel arrives as 16 kHz mono audio.",
+    },
+    {
+      title: "Detect speech",
+      text: "earshot, a pure-Rust voice detector, cuts the audio into chunks after 600 ms of silence, 15 s at most.",
+    },
+    {
+      title: "Transcribe",
+      text: "whisper.cpp runs large-v3-turbo on the GPU through Metal, on a worker thread.",
+    },
+    {
+      title: "Live session",
+      text: "A tokio actor appends each line to the transcript in memory and SQLite, and streams it to the interface.",
+    },
+    {
+      title: "Split speakers",
+      text: "When you stop, sherpa-onnx separates the other side of the call into individual voices.",
+    },
+    {
+      title: "Write notes",
+      text: "The LLM writes the summary, decisions and action items, saved as Markdown in your folder.",
+    },
   ]}
 />
 
@@ -85,24 +138,69 @@ Speaker identity works in two layers. During the call, the channel decides it: y
   title="How the code is split"
   subtitle="The crates only depend on the core types, so audio, transcription and prompts can be tested with cargo test, without Tauri."
   layers={[
-    { label: "Interface", nodes: [{ title: "React 19 UI", text: "TypeScript, Vite, Tailwind v4, TanStack Query, Zustand" }], link: "Typed IPC commands" },
-    { label: "App shell", nodes: [{ title: "src-tauri", text: "Tauri 2 commands, the session actor and app state. The only code that knows about Tauri.", accent: true }, { title: "audiocap", text: "Swift sidecar for microphone and system audio capture", muted: true }], link: "Uses" },
-    { label: "Crates", nodes: [{ title: "murmur-audio", text: "Capture, resampling, voice detection" }, { title: "murmur-stt", text: "Whisper and speaker separation" }, { title: "murmur-llm", text: "Providers, prompts, streaming" }, { title: "murmur-store", text: "Markdown export, SQLite index with full-text search" }], link: "All depend only on" },
-    { label: "Core", nodes: [{ title: "murmur-core", text: "Domain types such as Session, Segment and Speaker. No I/O.", accent: true }] },
+    {
+      label: "Interface",
+      nodes: [
+        {
+          title: "React 19 UI",
+          text: "TypeScript, Vite, Tailwind v4, TanStack Query, Zustand",
+        },
+      ],
+      link: "Typed IPC commands",
+    },
+    {
+      label: "App shell",
+      nodes: [
+        {
+          title: "src-tauri",
+          text: "Tauri 2 commands, the session actor and app state. The only code that knows about Tauri.",
+          accent: true,
+        },
+        {
+          title: "audiocap",
+          text: "Swift sidecar for microphone and system audio capture",
+          muted: true,
+        },
+      ],
+      link: "Uses",
+    },
+    {
+      label: "Crates",
+      nodes: [
+        { title: "murmur-audio", text: "Capture, resampling, voice detection" },
+        { title: "murmur-stt", text: "Whisper and speaker separation" },
+        { title: "murmur-llm", text: "Providers, prompts, streaming" },
+        {
+          title: "murmur-store",
+          text: "Markdown export, SQLite index with full-text search",
+        },
+      ],
+      link: "All depend only on",
+    },
+    {
+      label: "Core",
+      nodes: [
+        {
+          title: "murmur-core",
+          text: "Domain types such as Session, Segment and Speaker. No I/O.",
+          accent: true,
+        },
+      ],
+    },
   ]}
 />
 
-| Concern           | Choice                                                                 |
-| ----------------- | ---------------------------------------------------------------------- |
-| App shell         | Tauri 2                                                                |
-| Interface         | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, Zustand   |
+| Concern           | Choice                                                                    |
+| ----------------- | ------------------------------------------------------------------------- |
+| App shell         | Tauri 2                                                                   |
+| Interface         | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, Zustand      |
 | Audio capture     | Swift helper with AVAudioEngine and Core Audio process taps (macOS 14.4+) |
-| Voice detection   | `earshot`, in pure Rust                                                |
-| Transcription     | `whisper-rs` (whisper.cpp on Metal), large-v3-turbo                    |
-| Speaker detection | `sherpa-onnx` with pyannote segmentation and NeMo TitaNet embeddings   |
-| LLMs              | Ollama, Anthropic and Gemini, streamed over SSE with `reqwest`         |
-| Storage           | Markdown files plus a SQLite index with full-text search (FTS5)        |
-| Secrets           | macOS Keychain; API keys never reach the webview                       |
+| Voice detection   | `earshot`, in pure Rust                                                   |
+| Transcription     | `whisper-rs` (whisper.cpp on Metal), large-v3-turbo                       |
+| Speaker detection | `sherpa-onnx` with pyannote segmentation and NeMo TitaNet embeddings      |
+| LLMs              | Ollama, Anthropic and Gemini, streamed over SSE with `reqwest`            |
+| Storage           | Markdown files plus a SQLite index with full-text search (FTS5)           |
+| Secrets           | macOS Keychain; API keys never reach the webview                          |
 
 <BarChart
   title="Languages in the repository"
@@ -178,10 +276,26 @@ While debugging, I found that the app's tracing had no subscriber, so every warn
   title="Release history"
   source="GitHub releases for DanielPenalozaB/murmur"
   items={[
-    { date: "Oct 28, 2026", title: "v0.2.0", text: "First public release on GitHub." },
-    { date: "Oct 31, 2026", title: "v0.3.0", text: "Meeting detection, a menu-bar recorder, name suggestions for known voices, session and folder management, permission checks, and in-app updates." },
-    { date: "Nov 2, 2026", title: "v0.4.0", text: "Recording playback, action items from every meeting, bulk actions, alerts when someone says your name, and shortcuts to mark moments." },
-    { date: "Nov 2, 2026", title: "v0.4.1", text: "Fixed a crash on quit, and Whisper now loads only while recording." },
+    {
+      date: "Oct 28, 2026",
+      title: "v0.2.0",
+      text: "First public release on GitHub.",
+    },
+    {
+      date: "Oct 31, 2026",
+      title: "v0.3.0",
+      text: "Meeting detection, a menu-bar recorder, name suggestions for known voices, session and folder management, permission checks, and in-app updates.",
+    },
+    {
+      date: "Nov 2, 2026",
+      title: "v0.4.0",
+      text: "Recording playback, action items from every meeting, bulk actions, alerts when someone says your name, and shortcuts to mark moments.",
+    },
+    {
+      date: "Nov 2, 2026",
+      title: "v0.4.1",
+      text: "Fixed a crash on quit, and Whisper now loads only while recording.",
+    },
   ]}
 />
 

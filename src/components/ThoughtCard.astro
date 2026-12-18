@@ -22,7 +22,7 @@ const locale: Locale = getLocaleFromUrl(Astro.url);
 <a
   href={`/blog/${post.id}`}
   hreflang={locale === "en" ? undefined : "en"}
-  class="flex w-full flex-col items-start justify-between gap-2 p-4 transition-all duration-150 ease-out hover:bg-stone-50 sm:flex-row dark:hover:bg-stone-800/50 md:items-end md:p-6"
+  class="flex w-full flex-col items-start justify-between gap-2 p-4 transition-all duration-150 ease-out hover:bg-stone-50 sm:flex-row md:items-end md:p-6 dark:hover:bg-stone-800/50"
 >
   <div
     class="flex flex-col items-start gap-2 max-md:w-full sm:flex-row sm:items-center sm:gap-8"
@@ -47,7 +47,9 @@ const locale: Locale = getLocaleFromUrl(Astro.url);
       }
     </div>
     <div class="flex flex-col gap-2.5">
-      <h3 class="text-2xl! font-medium text-stone-600! md:text-3xl! dark:text-stone-200!">
+      <h3
+        class="text-2xl! font-medium text-stone-600! md:text-3xl! dark:text-stone-200!"
+      >
         {post.data.title}
       </h3>
       <p class="m-0! line-clamp-3 text-sm text-stone-500 dark:text-stone-400">

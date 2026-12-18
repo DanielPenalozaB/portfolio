@@ -1,9 +1,9 @@
 ---
 title: "Why I Chose Astro and Why I'd Do It Again"
 description: "A deep dive into building with Astro: the performance wins, the island architecture, and how it plays beautifully with React, GSAP, TailwindCSS and everything in between."
-pubDate: 'May 01 2026'
-updatedDate: 'Nov 02 2026'
-heroImage: '../../assets/blog/why-i-chose-astro-cover.png'
+pubDate: "May 01 2026"
+updatedDate: "Nov 02 2026"
+heroImage: "../../assets/blog/why-i-chose-astro-cover.png"
 ---
 
 When I started planning my portfolio, I wanted something fast and polished that was also interesting to build, without fighting a framework the whole way. I looked at Next.js, SvelteKit, and plain HTML with a build tool, and picked Astro. A couple of weeks in, it already felt like one of the best technical decisions I'd made, and I still think so.
@@ -100,7 +100,7 @@ Content collections are one of my favorite parts of Astro. You define a schema, 
 
 ```typescript
 const projects = defineCollection({
-  loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
+  loader: glob({ base: "./src/content/projects", pattern: "**/*.{md,mdx}" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -155,7 +155,9 @@ The project image scales and moves from the card to the detail page without an a
 The catch is that module scripts only run once when view transitions are on, so any DOM setup has to hook into `astro:page-load`:
 
 ```javascript
-function initOrbitalHero() { /* ... */ }
+function initOrbitalHero() {
+  /* ... */
+}
 initOrbitalHero();
 document.addEventListener("astro:page-load", initOrbitalHero);
 ```
@@ -182,14 +184,14 @@ When a content collection schema fails or an import path is wrong, the error som
 
 PageSpeed Insights on the homepage, November 2, 2026 (Lighthouse 13.6, lab data):
 
-| Metric | Mobile | Desktop |
-| ------ | ------ | ------- |
-| Performance | 100 | 100 |
-| Accessibility | 100 | 100 |
-| Best Practices | 100 | 100 |
-| SEO | 100 | 100 |
-| First Contentful Paint | 0.9 s | 0.3 s |
-| Largest Contentful Paint | 1.7 s | 0.6 s |
+| Metric                   | Mobile | Desktop |
+| ------------------------ | ------ | ------- |
+| Performance              | 100    | 100     |
+| Accessibility            | 100    | 100     |
+| Best Practices           | 100    | 100     |
+| SEO                      | 100    | 100     |
+| First Contentful Paint   | 0.9 s  | 0.3 s   |
+| Largest Contentful Paint | 1.7 s  | 0.6 s   |
 
 Mobile runs on an emulated Moto G Power with slow 4G throttling. The homepage ships about 110 KB of gzipped JavaScript, and a production build of all 16 pages takes around 2 seconds.
 

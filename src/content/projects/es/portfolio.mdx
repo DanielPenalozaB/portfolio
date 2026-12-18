@@ -19,12 +19,23 @@ Este portafolio muestra lo que construyo y cómo lo construyo. Lo diseñé desde
 
 <StatGrid
   stats={[
-    { value: "100", label: "Puntuación de PageSpeed en las cuatro categorías", note: "Móvil y escritorio" },
-    { value: "398 → 131 KB", label: "HTML de la página de inicio", note: "Tras sacar los SVG y el CSS incrustados" },
-    { value: "26 → 2", label: "Alertas de seguridad de npm", note: "Las dos que quedan son moderadas y solo afectan el build" },
+    {
+      value: "100",
+      label: "Puntuación de PageSpeed en las cuatro categorías",
+      note: "Móvil y escritorio",
+    },
+    {
+      value: "398 → 131 KB",
+      label: "HTML de la página de inicio",
+      note: "Tras sacar los SVG y el CSS incrustados",
+    },
+    {
+      value: "26 → 2",
+      label: "Alertas de seguridad de npm",
+      note: "Las dos que quedan son moderadas y solo afectan el build",
+    },
   ]}
 />
-
 
 ## El problema
 
@@ -124,13 +135,24 @@ El sitio se construye en una imagen Docker de varias etapas que sirve Nginx y se
 <Flow
   title="De un pull request a producción"
   steps={[
-    { title: "Pull request", text: "GitHub Actions ejecuta astro check y un build de producción." },
-    { title: "Merge", text: "Se integra con squash a master cuando el CI pasa." },
-    { title: "Build", text: "Coolify construye la imagen de varias etapas: Node 22 genera el sitio y Nginx lo sirve." },
-    { title: "Servir", text: "Nginx agrega cabeceras de seguridad, caché larga para los archivos con hash y HTML sin caché." },
+    {
+      title: "Pull request",
+      text: "GitHub Actions ejecuta astro check y un build de producción.",
+    },
+    {
+      title: "Merge",
+      text: "Se integra con squash a master cuando el CI pasa.",
+    },
+    {
+      title: "Build",
+      text: "Coolify construye la imagen de varias etapas: Node 22 genera el sitio y Nginx lo sirve.",
+    },
+    {
+      title: "Servir",
+      text: "Nginx agrega cabeceras de seguridad, caché larga para los archivos con hash y HTML sin caché.",
+    },
   ]}
 />
-
 
 ## Rendimiento
 
@@ -203,7 +225,6 @@ Todo eso salió de un día de correcciones. Estas son las puntuaciones que cambi
     { label: "Después de Astro 7", value: 2 },
   ]}
 />
-
 
 ## Lo que aprendí
 

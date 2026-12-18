@@ -50,7 +50,9 @@ const isOn = (r: Row) => !highlight || highlight.includes(r.label);
         const pct = scaleMax > 0 ? Math.max(0, (r.value / scaleMax) * 100) : 0;
         return (
           <li class="grid grid-cols-1 gap-1 sm:grid-cols-[minmax(0,11rem)_1fr] sm:items-center sm:gap-4">
-            <span class="text-sm text-[color:var(--viz-text-2)]">{r.label}</span>
+            <span class="text-sm text-[color:var(--viz-text-2)]">
+              {r.label}
+            </span>
             <div
               class="viz-hit relative flex items-center gap-2"
               tabindex="0"

@@ -35,13 +35,13 @@ Quiero una sola aplicación que resuelva los cuatro problemas, con una interfaz 
 
 Los usuarios armarían rutinas según los grupos musculares que quieren trabajar:
 
-| Sección | Ejercicios Ejemplo |
-| ------- | ------------------ |
-| **Empuje** | Press banca, press militar, fondos en paralelas |
-| **Tirón** | Peso muerto, remo con barra, dominadas |
-| **Piernas** | Sentadillas, prensa de piernas, peso muerto rumano |
-| **Core** | Planchas, crunch en polea, elevación de piernas colgando |
-| **Brazos** | Curl de bíceps, rompecráneos, curl martillo |
+| Sección     | Ejercicios Ejemplo                                       |
+| ----------- | -------------------------------------------------------- |
+| **Empuje**  | Press banca, press militar, fondos en paralelas          |
+| **Tirón**   | Peso muerto, remo con barra, dominadas                   |
+| **Piernas** | Sentadillas, prensa de piernas, peso muerto rumano       |
+| **Core**    | Planchas, crunch en polea, elevación de piernas colgando |
+| **Brazos**  | Curl de bíceps, rompecráneos, curl martillo              |
 
 Cada rutina permitiría ordenar los ejercicios a gusto, definir series, repeticiones y peso para cada uno, usar un temporizador de descanso entre series y agregar notas.
 
@@ -73,14 +73,14 @@ Al iniciar una rutina, la aplicación pasaría a una pantalla de entrenamiento e
 
 ## Arquitectura planeada
 
-| Tecnología | Rol |
-| ---------- | --- |
-| **Flutter** | Framework de UI móvil multiplataforma |
-| **Dart** | Lógica de aplicación y gestión de estado |
-| **FastAPI** | Backend Python para API y procesamiento de datos |
+| Tecnología     | Rol                                                             |
+| -------------- | --------------------------------------------------------------- |
+| **Flutter**    | Framework de UI móvil multiplataforma                           |
+| **Dart**       | Lógica de aplicación y gestión de estado                        |
+| **FastAPI**    | Backend Python para API y procesamiento de datos                |
 | **PostgreSQL** | Base de datos para usuarios, rutinas y biblioteca de ejercicios |
-| **SQLite** | Almacenamiento local del dispositivo para soporte offline |
-| **Matplotlib** | Generación de gráficos de progreso del lado del servidor |
+| **SQLite**     | Almacenamiento local del dispositivo para soporte offline       |
+| **Matplotlib** | Generación de gráficos de progreso del lado del servidor        |
 
 ```
 ┌──────────────────┐     ┌──────────────────┐     ┌──────────────┐
@@ -101,13 +101,24 @@ La aplicación funcionaría primero sin conexión. En los gimnasios la señal su
   title="Sincronización sin conexión planeada"
   subtitle="Es un diseño, todavía no está construido."
   steps={[
-    { title: "Registrar una serie", text: "Se guarda de inmediato en SQLite local, marcada como no sincronizada." },
-    { title: "Esperar conexión", text: "Un isolate en segundo plano reintenta periódicamente." },
-    { title: "Resolver conflictos", text: "La última escritura gana, según la marca de tiempo." },
-    { title: "Marcar como sincronizada", text: "El servidor ya tiene el mismo registro." },
+    {
+      title: "Registrar una serie",
+      text: "Se guarda de inmediato en SQLite local, marcada como no sincronizada.",
+    },
+    {
+      title: "Esperar conexión",
+      text: "Un isolate en segundo plano reintenta periódicamente.",
+    },
+    {
+      title: "Resolver conflictos",
+      text: "La última escritura gana, según la marca de tiempo.",
+    },
+    {
+      title: "Marcar como sincronizada",
+      text: "El servidor ya tiene el mismo registro.",
+    },
   ]}
 />
-
 
 Los enfoques que planeo para las partes difíciles:
 

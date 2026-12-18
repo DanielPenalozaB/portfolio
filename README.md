@@ -58,13 +58,24 @@ Open [localhost:4321](http://localhost:4321).
 
 ## Commands
 
-| Command | Action |
-| --- | --- |
-| `npm install` | Install dependencies |
-| `npm run dev` | Start dev server at `localhost:4321` |
-| `npm run build` | Build production site to `./dist/` |
-| `npm run preview` | Preview production build locally |
-| `npm run check` | Run type checking (also runs in CI with the build) |
+| Command                | Action                                             |
+| ---------------------- | -------------------------------------------------- |
+| `npm install`          | Install dependencies                               |
+| `npm run dev`          | Start dev server at `localhost:4321`               |
+| `npm run build`        | Build production site to `./dist/`                 |
+| `npm run preview`      | Preview production build locally                   |
+| `npm run check`        | Run type checking (also runs in CI with the build) |
+| `npm run format`       | Format the codebase with Prettier                  |
+| `npm run format:check` | Check formatting without writing (runs in CI)      |
+
+## Continuous integration
+
+Every pull request runs:
+
+- **CI**: Prettier check, `astro check` and a production build; `npm audit --audit-level=high` plus `npm audit signatures`; and a Docker image build.
+- **PR title**: the title must be a Conventional Commit, because PRs are squash-merged.
+
+Dependabot opens grouped weekly npm updates (Astro, React, Tailwind and Prettier move together) and monthly updates for GitHub Actions and the Docker base images.
 
 ## Deployment
 

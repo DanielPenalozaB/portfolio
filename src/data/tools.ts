@@ -1,9 +1,5 @@
 export type ToolCategory =
-  | "language"
-  | "frontend"
-  | "backend"
-  | "devops"
-  | "tool";
+  "language" | "frontend" | "backend" | "devops" | "tool";
 
 export interface Tool {
   label: string;

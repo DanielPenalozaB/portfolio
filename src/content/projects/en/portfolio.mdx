@@ -19,12 +19,23 @@ This portfolio shows what I build and how I build it. I designed it from scratch
 
 <StatGrid
   stats={[
-    { value: "100", label: "PageSpeed score in all four categories", note: "Mobile and desktop" },
-    { value: "398 → 131 KB", label: "Homepage HTML", note: "After moving inline SVGs and CSS out" },
-    { value: "26 → 2", label: "npm security advisories", note: "Both left are moderate, build-time only" },
+    {
+      value: "100",
+      label: "PageSpeed score in all four categories",
+      note: "Mobile and desktop",
+    },
+    {
+      value: "398 → 131 KB",
+      label: "Homepage HTML",
+      note: "After moving inline SVGs and CSS out",
+    },
+    {
+      value: "26 → 2",
+      label: "npm security advisories",
+      note: "Both left are moderate, build-time only",
+    },
   ]}
 />
-
 
 ## The problem
 
@@ -124,13 +135,21 @@ The site builds into a multi-stage Docker image served by Nginx and deploys with
 <Flow
   title="From a pull request to production"
   steps={[
-    { title: "Pull request", text: "GitHub Actions runs astro check and a production build." },
+    {
+      title: "Pull request",
+      text: "GitHub Actions runs astro check and a production build.",
+    },
     { title: "Merge", text: "Squash-merged into master once CI is green." },
-    { title: "Build", text: "Coolify builds the multi-stage image: Node 22 builds the site, Nginx serves it." },
-    { title: "Serve", text: "Nginx adds security headers, long-lived caching for hashed assets, and no-cache HTML." },
+    {
+      title: "Build",
+      text: "Coolify builds the multi-stage image: Node 22 builds the site, Nginx serves it.",
+    },
+    {
+      title: "Serve",
+      text: "Nginx adds security headers, long-lived caching for hashed assets, and no-cache HTML.",
+    },
   ]}
 />
-
 
 ## Performance
 
@@ -203,7 +222,6 @@ All of that came from one day of fixes. These are the scores that changed betwee
     { label: "After Astro 7", value: 2 },
   ]}
 />
-
 
 ## What I learned
 

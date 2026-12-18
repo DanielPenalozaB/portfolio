@@ -38,7 +38,12 @@ const altPath = getLocalizedPath(canonicalPath, altLocale);
 <!doctype html>
 <html lang={locale}>
   <head>
-    <BaseHead title={title} description={description} image={image} preloadLCP={preloadLCP} />
+    <BaseHead
+      title={title}
+      description={description}
+      image={image}
+      preloadLCP={preloadLCP}
+    />
     {
       hasTranslation && (
         <>

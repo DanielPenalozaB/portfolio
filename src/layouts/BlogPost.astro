@@ -12,11 +12,20 @@ const locale: Locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 ---
 
-<Layout title={title} description={description} image={heroImage} hasTranslation={false}>
+<Layout
+  title={title}
+  description={description}
+  image={heroImage}
+  hasTranslation={false}
+>
   <article class="flex min-h-screen flex-col items-center px-6 py-20 sm:px-10">
     <div class="flex w-full max-w-3xl flex-col gap-10">
       <div class="hero-image">
-        {heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+        {
+          heroImage && (
+            <Image width={1020} height={510} src={heroImage} alt="" />
+          )
+        }
       </div>
 
       <header class="flex flex-col gap-2 text-center">
@@ -25,7 +34,8 @@ const t = useTranslations(locale);
           {
             updatedDate && (
               <span class="italic">
-                {" — "}{t("blog.lastUpdated")} <FormattedDate date={updatedDate} />
+                {" — "}
+                {t("blog.lastUpdated")} <FormattedDate date={updatedDate} />
               </span>
             )
           }
@@ -38,7 +48,7 @@ const t = useTranslations(locale);
         <hr class="mt-4 border-stone-200 dark:border-stone-700" />
       </header>
 
-      <div class="prose-content prose prose-stone max-w-none dark:prose-invert">
+      <div class="prose-content prose prose-stone dark:prose-invert max-w-none">
         <slot />
       </div>
     </div>
