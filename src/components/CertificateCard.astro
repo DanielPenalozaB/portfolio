@@ -16,7 +16,7 @@ const t = useTranslations(locale);
   <div class="relative h-full w-full overflow-hidden rounded-2xl bg-stone-300">
     <Image
       src={certificate.image}
-      alt={certificate.name}
+      alt={certificate.fullName ?? certificate.name}
       width={400}
       height={280}
       densities={[1, 2]}

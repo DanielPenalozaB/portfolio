@@ -267,10 +267,10 @@ export function CvDocument({
                 {CERTIFICATES.map((cert) =>
                   cert.url ? (
                     <Link style={s.link} src={cert.url}>
-                      {`${cert.name} · ${cert.issuer}`}
+                      {`${cert.fullName ?? cert.name} · ${cert.issuer}`}
                     </Link>
                   ) : (
-                    <Text>{`${cert.name} · ${cert.issuer}`}</Text>
+                    <Text>{`${cert.fullName ?? cert.name} · ${cert.issuer}`}</Text>
                   ),
                 )}
               </Section>
