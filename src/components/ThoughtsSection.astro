@@ -30,10 +30,10 @@ const posts = (await getCollection("blog"))
         {t("thoughts.title")}
       </h2>
     </div>
-    <div
-      class="reveal reveal-delay-1 flex w-full flex-col divide-y-2 divide-stone-300 dark:divide-stone-700"
-    >
-      {posts.map((post) => <ThoughtCard post={post} />)}
+    <div class="reveal reveal-delay-1 flex w-full flex-col divide-y-2 divide-stone-300 dark:divide-stone-700">
+      {posts.map((post) => (
+        <ThoughtCard post={post} />
+      ))}
     </div>
     <a
       href={getLocalizedPath("/blog", locale)}

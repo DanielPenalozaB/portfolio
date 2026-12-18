@@ -45,33 +45,29 @@ const isOn = (r: Row) => !highlight || highlight.includes(r.label);
   }}
 >
   <ul class="flex flex-col gap-3" role="list">
-    {
-      rows.map((r) => {
-        const pct = scaleMax > 0 ? Math.max(0, (r.value / scaleMax) * 100) : 0;
-        return (
-          <li class="grid grid-cols-1 gap-1 sm:grid-cols-[minmax(0,11rem)_1fr] sm:items-center sm:gap-4">
-            <span class="text-sm text-[color:var(--viz-text-2)]">
-              {r.label}
-            </span>
+    {rows.map((r) => {
+      const pct = scaleMax > 0 ? Math.max(0, (r.value / scaleMax) * 100) : 0;
+      return (
+        <li class="grid grid-cols-1 gap-1 sm:grid-cols-[minmax(0,11rem)_1fr] sm:items-center sm:gap-4">
+          <span class="text-sm text-[color:var(--viz-text-2)]">{r.label}</span>
+          <div
+            class="viz-hit relative flex items-center gap-2"
+            tabindex="0"
+            aria-label={`${r.label}: ${fmt(r)}`}
+          >
             <div
-              class="viz-hit relative flex items-center gap-2"
-              tabindex="0"
-              aria-label={`${r.label}: ${fmt(r)}`}
-            >
-              <div
-                class="viz-mark h-4 shrink-0 rounded-r-[4px]"
-                style={`width:calc((100% - 5rem) * ${pct / 100});min-width:2px;background:${isOn(r) ? "var(--viz-1)" : "var(--viz-muted)"}`}
-              />
-              <span class="shrink-0 text-sm font-medium text-[color:var(--viz-text)]">
-                {fmt(r)}
-              </span>
-              <span class="viz-tip" aria-hidden="true">
-                {r.label}: {fmt(r)}
-              </span>
-            </div>
-          </li>
-        );
-      })
-    }
+              class="viz-mark h-4 shrink-0 rounded-r-[4px]"
+              style={`width:calc((100% - 5rem) * ${pct / 100});min-width:2px;background:${isOn(r) ? "var(--viz-1)" : "var(--viz-muted)"}`}
+            />
+            <span class="shrink-0 text-sm font-medium text-[color:var(--viz-text)]">
+              {fmt(r)}
+            </span>
+            <span class="viz-tip" aria-hidden="true">
+              {r.label}: {fmt(r)}
+            </span>
+          </div>
+        </li>
+      );
+    })}
   </ul>
 </Figure>

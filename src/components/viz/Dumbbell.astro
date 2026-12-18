@@ -65,64 +65,62 @@ const f = (v: number) =>
     <span class="inline-flex items-center gap-2">
       <span
         class="viz-mark inline-block h-3 w-3 rounded-full"
-        style="background:var(--viz-1-soft)"></span>
+        style="background:var(--viz-1-soft)"
+      ></span>
       {legend[0]}
     </span>
     <span class="inline-flex items-center gap-2">
       <span
         class="viz-mark inline-block h-3 w-3 rounded-full"
-        style="background:var(--viz-1)"></span>
+        style="background:var(--viz-1)"
+      ></span>
       {legend[1]}
     </span>
   </div>
 
   <ul class="flex flex-col gap-5" role="list">
-    {
-      rows.map((r) => {
-        const a = pos(r.from);
-        const b = pos(r.to);
-        const lo = Math.min(a, b);
-        const hi = Math.max(a, b);
-        return (
-          <li class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,9rem)_1fr] sm:items-center sm:gap-4">
-            <span class="text-sm text-[color:var(--viz-text-2)]">
-              {r.label}
-            </span>
+    {rows.map((r) => {
+      const a = pos(r.from);
+      const b = pos(r.to);
+      const lo = Math.min(a, b);
+      const hi = Math.max(a, b);
+      return (
+        <li class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,9rem)_1fr] sm:items-center sm:gap-4">
+          <span class="text-sm text-[color:var(--viz-text-2)]">{r.label}</span>
+          <div
+            class="viz-hit relative h-8"
+            tabindex="0"
+            aria-label={`${r.label}: ${legend[0]} ${f(r.from)}, ${legend[1]} ${f(r.to)}`}
+          >
             <div
-              class="viz-hit relative h-8"
-              tabindex="0"
-              aria-label={`${r.label}: ${legend[0]} ${f(r.from)}, ${legend[1]} ${f(r.to)}`}
+              class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2"
+              style="background:var(--viz-grid)"
+            />
+            <div
+              class="absolute top-1/2 h-0.5 -translate-y-1/2"
+              style={`left:${lo}%;width:${hi - lo}%;background:var(--viz-1-soft)`}
+            />
+            <span
+              class="viz-mark absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full"
+              style={`left:${a}%;background:var(--viz-1-soft);box-shadow:0 0 0 2px var(--viz-card)`}
+            />
+            <span
+              class="viz-mark absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full"
+              style={`left:${b}%;background:var(--viz-1);box-shadow:0 0 0 2px var(--viz-card)`}
+            />
+            <span
+              class="absolute -top-1 -translate-x-1/2 text-xs font-medium text-[color:var(--viz-text)]"
+              style={`left:${b}%`}
             >
-              <div
-                class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2"
-                style="background:var(--viz-grid)"
-              />
-              <div
-                class="absolute top-1/2 h-0.5 -translate-y-1/2"
-                style={`left:${lo}%;width:${hi - lo}%;background:var(--viz-1-soft)`}
-              />
-              <span
-                class="viz-mark absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                style={`left:${a}%;background:var(--viz-1-soft);box-shadow:0 0 0 2px var(--viz-card)`}
-              />
-              <span
-                class="viz-mark absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                style={`left:${b}%;background:var(--viz-1);box-shadow:0 0 0 2px var(--viz-card)`}
-              />
-              <span
-                class="absolute -top-1 -translate-x-1/2 text-xs font-medium text-[color:var(--viz-text)]"
-                style={`left:${b}%`}
-              >
-                {f(r.to)}
-              </span>
-              <span class="viz-tip" aria-hidden="true">
-                {f(r.from)} → {f(r.to)}
-              </span>
-            </div>
-          </li>
-        );
-      })
-    }
+              {f(r.to)}
+            </span>
+            <span class="viz-tip" aria-hidden="true">
+              {f(r.from)} → {f(r.to)}
+            </span>
+          </div>
+        </li>
+      );
+    })}
   </ul>
 
   <div
@@ -130,19 +128,15 @@ const f = (v: number) =>
     aria-hidden="true"
   >
     <span></span>
-    <div
-      class="relative h-4 text-[11px] text-[color:var(--viz-text-3)] tabular-nums"
-    >
-      {
-        ticks.map((tk) => (
-          <span
-            class="absolute -translate-x-1/2 whitespace-nowrap"
-            style={`left:${pos(tk)}%`}
-          >
-            {f(tk)}
-          </span>
-        ))
-      }
+    <div class="relative h-4 text-[11px] text-[color:var(--viz-text-3)] tabular-nums">
+      {ticks.map((tk) => (
+        <span
+          class="absolute -translate-x-1/2 whitespace-nowrap"
+          style={`left:${pos(tk)}%`}
+        >
+          {f(tk)}
+        </span>
+      ))}
     </div>
   </div>
 </Figure>
