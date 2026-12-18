@@ -109,6 +109,8 @@ The multi-stage Dockerfile builds with Node 22 and serves with Nginx Alpine. Sta
 
 Cloudflare caches the pages in front of the server. After each push to `master`, the **Purge Cloudflare cache** workflow waits for the new version to go live and then empties that cache. How it works, the secrets it needs and what to do when it fails: [docs/deployment.md](docs/deployment.md).
 
+Visits are counted with a self-hosted, cookieless Umami. What it counts, how to leave your own visits out and what to check when nothing shows up: [docs/analytics.md](docs/analytics.md).
+
 ## License
 
 MIT
