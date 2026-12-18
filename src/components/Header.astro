@@ -9,9 +9,16 @@ import {
 } from "../i18n";
 import { getProfileImage } from "../utils/images";
 
+interface Props {
+  /** The same page in the other language (or the closest page when it isn't translated). */
+  altPath?: string;
+}
+
 const locale: Locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 const altLocale: Locale = locale === "en" ? "es" : "en";
+const { altPath = getLocalizedPath(Astro.url.pathname, altLocale) } =
+  Astro.props;
 const optimizedProfile = await getProfileImage();
 ---
 
@@ -60,7 +67,7 @@ const optimizedProfile = await getProfileImage();
           </a>
         ))}
         <a
-          href={getLocalizedPath(Astro.url.pathname, altLocale)}
+          href={altPath}
           class="ml-2 cursor-pointer rounded-full border border-stone-300 bg-stone-200/50 px-3 py-1 text-sm font-bold text-stone-600! transition-all hover:bg-stone-200 dark:border-stone-600 dark:bg-stone-700/50 dark:text-stone-300! dark:hover:bg-stone-600"
           title={altLocale === "en" ? "English" : "Español"}
         >
@@ -155,7 +162,7 @@ const optimizedProfile = await getProfileImage();
     ))}
     <div class="mt-4 flex items-center justify-between border-t border-stone-200 pt-4 dark:border-stone-700">
       <a
-        href={getLocalizedPath(Astro.url.pathname, altLocale)}
+        href={altPath}
         class="flex items-center gap-2 rounded-lg px-4 py-3 text-lg font-bold text-stone-700! hover:bg-stone-500/10 dark:text-stone-200!"
       >
         <span>{altLocale === "en" ? "English" : "Español"}</span>

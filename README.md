@@ -68,12 +68,21 @@ Open [localhost:4321](http://localhost:4321).
 | `npm run check`        | Run type checking (also runs in CI with the build) |
 | `npm run format`       | Format the codebase with Prettier                  |
 | `npm run format:check` | Check formatting without writing (runs in CI)      |
+| `npm test`             | Unit tests (Vitest)                                |
+| `npm run test:e2e`     | End-to-end tests against `dist/` (build first)     |
+
+## Tests
+
+- **Unit** (`tests/unit`, Vitest): the experience month maths, i18n helpers and locale parity, the data behind the site and the CV (dates, translations, icons, matching case studies), and the CV PDF renderer.
+- **End-to-end** (`tests/e2e`, Playwright): runs against the production build on a desktop and a touch phone. It checks every page in the sitemap (status, `lang`, one `h1`, no console errors), internal links, the 404 page, WCAG 2.2 AA with axe in light and dark mode, the Experience hover/keyboard/touch behaviour, navigation, theme, the CV downloads and the hero dot grid returning to rest.
+
+Run `npx playwright install chromium` once before the first end-to-end run.
 
 ## Continuous integration
 
 Every pull request runs:
 
-- **CI**: Prettier check, `astro check` and a production build; `npm audit --audit-level=high` plus `npm audit signatures`; and a Docker image build.
+- **CI**: Prettier check, `astro check` and a production build; unit and end-to-end tests; `npm audit --audit-level=high` plus `npm audit signatures`; and a Docker image build.
 - **PR title**: the title must be a Conventional Commit, because PRs are squash-merged.
 
 Dependabot opens grouped weekly npm updates (Astro, React, Tailwind and Prettier move together) and monthly updates for GitHub Actions and the Docker base images.

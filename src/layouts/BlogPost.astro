@@ -2,7 +2,12 @@
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import FormattedDate from "../components/FormattedDate.astro";
-import { getLocaleFromUrl, useTranslations, type Locale } from "../i18n";
+import {
+  getLocaleFromUrl,
+  getLocalizedPath,
+  useTranslations,
+  type Locale,
+} from "../i18n";
 import Layout from "./Layout.astro";
 
 type Props = CollectionEntry<"blog">["data"];
@@ -17,6 +22,7 @@ const t = useTranslations(locale);
   description={description}
   image={heroImage}
   hasTranslation={false}
+  fallbackAltPath={getLocalizedPath("/blog", locale === "en" ? "es" : "en")}
 >
   <article class="flex min-h-screen flex-col items-center px-6 py-20 sm:px-10">
     <div class="flex w-full max-w-3xl flex-col gap-10">
@@ -27,7 +33,7 @@ const t = useTranslations(locale);
       </div>
 
       <header class="flex flex-col gap-2 text-center">
-        <div class="text-sm text-stone-500 dark:text-stone-400">
+        <div class="text-sm text-stone-600 dark:text-stone-400">
           <FormattedDate date={pubDate} />
           {updatedDate && (
             <span class="italic">

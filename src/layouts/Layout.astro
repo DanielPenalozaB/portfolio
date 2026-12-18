@@ -17,6 +17,8 @@ interface Props {
   preloadLCP?: boolean;
   /** False when the page has no translated counterpart (e.g. English-only blog posts). */
   hasTranslation?: boolean;
+  /** Where the language switch goes when there's no translation. Defaults to the other language's home. */
+  fallbackAltPath?: string;
 }
 
 const locale: Locale = getLocaleFromUrl(Astro.url);
@@ -29,10 +31,12 @@ const {
   image,
   preloadLCP = false,
   hasTranslation = true,
+  fallbackAltPath = getLocalizedPath("/", altLocale),
 } = Astro.props;
 
 const canonicalPath = Astro.url.pathname;
 const altPath = getLocalizedPath(canonicalPath, altLocale);
+const switchPath = hasTranslation ? altPath : fallbackAltPath;
 ---
 
 <!doctype html>
@@ -85,7 +89,7 @@ const altPath = getLocalizedPath(canonicalPath, altLocale);
     >
       {t("a11y.skipToContent")}
     </a>
-    <Header />
+    <Header altPath={switchPath} />
     <main id="main-content">
       <slot />
     </main>

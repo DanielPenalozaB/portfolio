@@ -3,3 +3,6 @@ dist
 .git
 .DS_Store
 .env
+tests
+test-results
+playwright-report

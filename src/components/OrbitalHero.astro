@@ -231,8 +231,11 @@ const t = useTranslations(locale);
     if (profileContainer && profileFlipper) {
       let isFlipped = false;
 
+      const flipButton = document.getElementById("profile-flip");
+
       const flipCard = () => {
         isFlipped = !isFlipped;
+        flipButton?.setAttribute("aria-pressed", String(isFlipped));
         gsap.to(profileFlipper, {
           rotationY: isFlipped ? 180 : 0,
           rotateX: 0,
@@ -241,13 +244,8 @@ const t = useTranslations(locale);
         });
       };
 
-      profileContainer.addEventListener("click", flipCard);
-      profileContainer.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          flipCard();
-        }
-      });
+      // A real button, so Enter and Space already click it.
+      flipButton?.addEventListener("click", flipCard);
 
       profileContainer.addEventListener("mousemove", (e) => {
         const rect = profileContainer.getBoundingClientRect();
