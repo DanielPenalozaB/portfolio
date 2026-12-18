@@ -35,10 +35,22 @@ La idea es tener notas de las reuniones sin subir las llamadas al servidor de na
 
 <StatGrid
   stats={[
-    { value: "4", label: "Versiones publicadas", note: "Del 28 de oct. al 2 de nov. de 2026" },
+    {
+      value: "4",
+      label: "Versiones publicadas",
+      note: "Del 28 de oct. al 2 de nov. de 2026",
+    },
     { value: "38", label: "Pull requests integrados" },
-    { value: "~770 MB", label: "Modelos de voz", note: "Se descargan una vez y corren en el equipo" },
-    { value: "0 bytes", label: "Audio enviado", note: "Los LLM en la nube solo ven texto, y solo si lo eliges" },
+    {
+      value: "~770 MB",
+      label: "Modelos de voz",
+      note: "Se descargan una vez y corren en el equipo",
+    },
+    {
+      value: "0 bytes",
+      label: "Audio enviado",
+      note: "Los LLM en la nube solo ven texto, y solo si lo eliges",
+    },
   ]}
 />
 
@@ -56,11 +68,38 @@ La idea es tener notas de las reuniones sin subir las llamadas al servidor de na
   title="La aplicación"
   subtitle="Capturas del modo de vista previa de la aplicación. Siguen el tema claro u oscuro de este sitio."
   shots={[
-    { src: liveLight, dark: liveDark, alt: "Grabando una reunión: transcripción en vivo a la izquierda y preguntas respondidas a partir de ella a la derecha", caption: "Transcripción en vivo, con preguntas respondidas mientras ocurre la reunión", wide: true },
-    { src: notesLight, dark: notesDark, alt: "Las notas de una reunión con asistentes, resumen y decisiones", caption: "Notas escritas al terminar la reunión" },
-    { src: actionsLight, dark: actionsDark, alt: "Tareas de varias reuniones agrupadas por fecha de vencimiento", caption: "Las tareas de todas las reuniones" },
-    { src: speakersLight, dark: speakersDark, alt: "El directorio de hablantes: personas que Murmur reconoce por su voz", caption: "Hablantes reconocidos por su voz" },
-    { src: libraryLight, dark: libraryDark, alt: "Todas las notas, con una vista previa de la reunión seleccionada", caption: "Todas las reuniones, con búsqueda" },
+    {
+      src: liveLight,
+      dark: liveDark,
+      alt: "Grabando una reunión: transcripción en vivo a la izquierda y preguntas respondidas a partir de ella a la derecha",
+      caption:
+        "Transcripción en vivo, con preguntas respondidas mientras ocurre la reunión",
+      wide: true,
+    },
+    {
+      src: notesLight,
+      dark: notesDark,
+      alt: "Las notas de una reunión con asistentes, resumen y decisiones",
+      caption: "Notas escritas al terminar la reunión",
+    },
+    {
+      src: actionsLight,
+      dark: actionsDark,
+      alt: "Tareas de varias reuniones agrupadas por fecha de vencimiento",
+      caption: "Las tareas de todas las reuniones",
+    },
+    {
+      src: speakersLight,
+      dark: speakersDark,
+      alt: "El directorio de hablantes: personas que Murmur reconoce por su voz",
+      caption: "Hablantes reconocidos por su voz",
+    },
+    {
+      src: libraryLight,
+      dark: libraryDark,
+      alt: "Todas las notas, con una vista previa de la reunión seleccionada",
+      caption: "Todas las reuniones, con búsqueda",
+    },
   ]}
 />
 
@@ -70,12 +109,30 @@ La idea es tener notas de las reuniones sin subir las llamadas al servidor de na
   title="De la llamada a tus notas"
   subtitle="Todo hasta las notas corre en el Mac. Solo el último paso puede usar un LLM en la nube, y solo si lo eliges."
   steps={[
-    { title: "Captura", text: "Un programa en Swift graba el micrófono y, mediante un process tap de Core Audio, la llamada. Cada canal llega como audio mono a 16 kHz." },
-    { title: "Detección de voz", text: "earshot, un detector de voz en Rust puro, corta el audio en fragmentos tras 600 ms de silencio, de 15 s como máximo." },
-    { title: "Transcripción", text: "whisper.cpp ejecuta large-v3-turbo en la GPU mediante Metal, en un hilo aparte." },
-    { title: "Sesión en vivo", text: "Un actor de tokio agrega cada línea a la transcripción en memoria y en SQLite, y la envía a la interfaz." },
-    { title: "Separar hablantes", text: "Al detener la grabación, sherpa-onnx separa el otro lado de la llamada en voces individuales." },
-    { title: "Escribir las notas", text: "El LLM escribe el resumen, las decisiones y las tareas, que se guardan en Markdown en tu carpeta." },
+    {
+      title: "Captura",
+      text: "Un programa en Swift graba el micrófono y, mediante un process tap de Core Audio, la llamada. Cada canal llega como audio mono a 16 kHz.",
+    },
+    {
+      title: "Detección de voz",
+      text: "earshot, un detector de voz en Rust puro, corta el audio en fragmentos tras 600 ms de silencio, de 15 s como máximo.",
+    },
+    {
+      title: "Transcripción",
+      text: "whisper.cpp ejecuta large-v3-turbo en la GPU mediante Metal, en un hilo aparte.",
+    },
+    {
+      title: "Sesión en vivo",
+      text: "Un actor de tokio agrega cada línea a la transcripción en memoria y en SQLite, y la envía a la interfaz.",
+    },
+    {
+      title: "Separar hablantes",
+      text: "Al detener la grabación, sherpa-onnx separa el otro lado de la llamada en voces individuales.",
+    },
+    {
+      title: "Escribir las notas",
+      text: "El LLM escribe el resumen, las decisiones y las tareas, que se guardan en Markdown en tu carpeta.",
+    },
   ]}
 />
 
@@ -85,24 +142,72 @@ La identidad de quien habla funciona en dos capas. Durante la llamada la define 
   title="Cómo está dividido el código"
   subtitle="Los crates solo dependen de los tipos del núcleo, así el audio, la transcripción y los prompts se prueban con cargo test, sin Tauri."
   layers={[
-    { label: "Interfaz", nodes: [{ title: "Interfaz en React 19", text: "TypeScript, Vite, Tailwind v4, TanStack Query, Zustand" }], link: "Comandos IPC tipados" },
-    { label: "Aplicación", nodes: [{ title: "src-tauri", text: "Comandos de Tauri 2, el actor de sesión y el estado. Es el único código que conoce Tauri.", accent: true }, { title: "audiocap", text: "Programa en Swift que captura el micrófono y el audio del sistema", muted: true }], link: "Usa" },
-    { label: "Crates", nodes: [{ title: "murmur-audio", text: "Captura, remuestreo, detección de voz" }, { title: "murmur-stt", text: "Whisper y separación de hablantes" }, { title: "murmur-llm", text: "Proveedores, prompts, streaming" }, { title: "murmur-store", text: "Exportación a Markdown, índice SQLite con búsqueda de texto completo" }], link: "Todos dependen solo de" },
-    { label: "Núcleo", nodes: [{ title: "murmur-core", text: "Tipos del dominio como Session, Segment y Speaker. Sin I/O.", accent: true }] },
+    {
+      label: "Interfaz",
+      nodes: [
+        {
+          title: "Interfaz en React 19",
+          text: "TypeScript, Vite, Tailwind v4, TanStack Query, Zustand",
+        },
+      ],
+      link: "Comandos IPC tipados",
+    },
+    {
+      label: "Aplicación",
+      nodes: [
+        {
+          title: "src-tauri",
+          text: "Comandos de Tauri 2, el actor de sesión y el estado. Es el único código que conoce Tauri.",
+          accent: true,
+        },
+        {
+          title: "audiocap",
+          text: "Programa en Swift que captura el micrófono y el audio del sistema",
+          muted: true,
+        },
+      ],
+      link: "Usa",
+    },
+    {
+      label: "Crates",
+      nodes: [
+        {
+          title: "murmur-audio",
+          text: "Captura, remuestreo, detección de voz",
+        },
+        { title: "murmur-stt", text: "Whisper y separación de hablantes" },
+        { title: "murmur-llm", text: "Proveedores, prompts, streaming" },
+        {
+          title: "murmur-store",
+          text: "Exportación a Markdown, índice SQLite con búsqueda de texto completo",
+        },
+      ],
+      link: "Todos dependen solo de",
+    },
+    {
+      label: "Núcleo",
+      nodes: [
+        {
+          title: "murmur-core",
+          text: "Tipos del dominio como Session, Segment y Speaker. Sin I/O.",
+          accent: true,
+        },
+      ],
+    },
   ]}
 />
 
-| Tema                   | Elección                                                                |
-| ---------------------- | ----------------------------------------------------------------------- |
-| Aplicación             | Tauri 2                                                                 |
-| Interfaz               | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, Zustand    |
-| Captura de audio       | Programa en Swift con AVAudioEngine y process taps de Core Audio (macOS 14.4+) |
-| Detección de voz       | `earshot`, en Rust puro                                                 |
-| Transcripción          | `whisper-rs` (whisper.cpp sobre Metal), large-v3-turbo                  |
-| Separación de hablantes | `sherpa-onnx` con segmentación de pyannote y embeddings de NeMo TitaNet |
-| LLMs                   | Ollama, Anthropic y Gemini, con respuestas en streaming por SSE con `reqwest` |
-| Almacenamiento         | Archivos Markdown y un índice SQLite con búsqueda de texto completo (FTS5) |
-| Secretos               | El llavero de macOS; las claves de API nunca llegan a la interfaz web   |
+| Tema                    | Elección                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| Aplicación              | Tauri 2                                                                        |
+| Interfaz                | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, Zustand           |
+| Captura de audio        | Programa en Swift con AVAudioEngine y process taps de Core Audio (macOS 14.4+) |
+| Detección de voz        | `earshot`, en Rust puro                                                        |
+| Transcripción           | `whisper-rs` (whisper.cpp sobre Metal), large-v3-turbo                         |
+| Separación de hablantes | `sherpa-onnx` con segmentación de pyannote y embeddings de NeMo TitaNet        |
+| LLMs                    | Ollama, Anthropic y Gemini, con respuestas en streaming por SSE con `reqwest`  |
+| Almacenamiento          | Archivos Markdown y un índice SQLite con búsqueda de texto completo (FTS5)     |
+| Secretos                | El llavero de macOS; las claves de API nunca llegan a la interfaz web          |
 
 <BarChart
   title="Lenguajes del repositorio"
@@ -178,10 +283,26 @@ Depurando, descubrí que el tracing de la aplicación no tenía ningún suscript
   title="Historial de versiones"
   source="Releases de GitHub de DanielPenalozaB/murmur"
   items={[
-    { date: "28 oct. 2026", title: "v0.2.0", text: "Primera versión pública en GitHub." },
-    { date: "31 oct. 2026", title: "v0.3.0", text: "Detección de reuniones, grabadora en la barra de menú, sugerencias de nombre para voces conocidas, gestión de sesiones y carpetas, revisión de permisos y actualizaciones dentro de la aplicación." },
-    { date: "2 nov. 2026", title: "v0.4.0", text: "Reproducción de grabaciones, tareas de todas las reuniones, acciones en lote, avisos cuando alguien dice tu nombre y atajos para marcar momentos." },
-    { date: "2 nov. 2026", title: "v0.4.1", text: "Corrige un cierre inesperado al salir, y Whisper ahora se carga solo mientras se graba." },
+    {
+      date: "28 oct. 2026",
+      title: "v0.2.0",
+      text: "Primera versión pública en GitHub.",
+    },
+    {
+      date: "31 oct. 2026",
+      title: "v0.3.0",
+      text: "Detección de reuniones, grabadora en la barra de menú, sugerencias de nombre para voces conocidas, gestión de sesiones y carpetas, revisión de permisos y actualizaciones dentro de la aplicación.",
+    },
+    {
+      date: "2 nov. 2026",
+      title: "v0.4.0",
+      text: "Reproducción de grabaciones, tareas de todas las reuniones, acciones en lote, avisos cuando alguien dice tu nombre y atajos para marcar momentos.",
+    },
+    {
+      date: "2 nov. 2026",
+      title: "v0.4.1",
+      text: "Corrige un cierre inesperado al salir, y Whisper ahora se carga solo mientras se graba.",
+    },
   ]}
 />
 

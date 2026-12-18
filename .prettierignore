@@ -1,0 +1,6 @@
+# Vendored from pinned upstream commits (see .claude/skills/SOURCES.md); keep them byte-identical.
+.claude/skills/
+dist/
+.astro/
+public/
+package-lock.json

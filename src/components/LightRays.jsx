@@ -65,7 +65,19 @@ const LightRays = ({
   const observerRef = useRef(null);
 
   if (prefersReducedMotion) {
-    return <div ref={containerRef} className={`light-rays-container ${className}`.trim()} style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden", zIndex: 1 }} />;
+    return (
+      <div
+        ref={containerRef}
+        className={`light-rays-container ${className}`.trim()}
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          overflow: "hidden",
+          zIndex: 1,
+        }}
+      />
+    );
   }
 
   useEffect(() => {

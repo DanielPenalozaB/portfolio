@@ -1,6 +1,7 @@
 export default {
   "site.title": "Daniel Peñaloza",
-  "site.description": "Semi-Senior Full Stack Web Developer, DevOps Enthusiast & Design Engineer",
+  "site.description":
+    "Semi-Senior Full Stack Web Developer, DevOps Enthusiast & Design Engineer",
   "nav.projects": "Projects",
   "nav.tnt": "T&T",
   "nav.about": "About",
@@ -10,7 +11,8 @@ export default {
   "hero.greeting": "Hi, I'm",
   "hero.name": "Daniel",
   "hero.download": "Download CV",
-  "hero.roles": "Semi-Senior Full Stack Web Developer • DevOps Enthusiast • Design Engineer •",
+  "hero.roles":
+    "Semi-Senior Full Stack Web Developer • DevOps Enthusiast • Design Engineer •",
   "tnt.title": "Tools & Technologies",
   "tnt.subtitle":
     "A specialized selection of the technologies and tools I leverage daily to build scalable, high-performance solutions.",

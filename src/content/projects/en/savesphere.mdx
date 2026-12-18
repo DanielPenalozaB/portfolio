@@ -26,10 +26,13 @@ It's in active development. I restarted it from scratch as a monorepo on October
     { value: "32", label: "Database tables", note: "Third normal form" },
     { value: "2 + 3", label: "Apps and shared packages" },
     { value: "4", label: "Test levels", note: "Unit to end-to-end" },
-    { value: "3", label: "AI providers supported", note: "Each user brings their own key" },
+    {
+      value: "3",
+      label: "AI providers supported",
+      note: "Each user brings their own key",
+    },
   ]}
 />
-
 
 ## What I wanted from it
 
@@ -37,15 +40,15 @@ I wanted a tracker where recording a movement takes seconds, money is never roun
 
 ## Stack
 
-| Layer      | Technology                                                                   |
-| ---------- | ---------------------------------------------------------------------------- |
-| Web        | SvelteKit 3, Svelte 5, Tailwind CSS 4, Paraglide (en/es), PWA                |
-| API        | NestJS 12 on Express, Better Auth, Zod                                       |
-| Database   | PostgreSQL 18, Drizzle ORM                                                   |
+| Layer      | Technology                                                                         |
+| ---------- | ---------------------------------------------------------------------------------- |
+| Web        | SvelteKit 3, Svelte 5, Tailwind CSS 4, Paraglide (en/es), PWA                      |
+| API        | NestJS 12 on Express, Better Auth, Zod                                             |
+| Database   | PostgreSQL 18, Drizzle ORM                                                         |
 | AI         | Optional, bring your own key through the Vercel AI SDK (Anthropic, OpenAI, Google) |
-| Tooling    | pnpm workspaces, Turborepo, TypeScript 6, Node 24                            |
-| Tests      | Vitest (unit, component, integration with Testcontainers), Playwright        |
-| Deployment | Docker images on GHCR, deployed with Coolify on a VPS                        |
+| Tooling    | pnpm workspaces, Turborepo, TypeScript 6, Node 24                                  |
+| Tests      | Vitest (unit, component, integration with Testcontainers), Playwright              |
+| Deployment | Docker images on GHCR, deployed with Coolify on a VPS                              |
 
 ## Architecture
 
@@ -55,10 +58,49 @@ SaveSphere is a modular monolith. One NestJS API holds all the business logic, a
   title="How a request travels"
   subtitle="The browser only talks to the web server, so cookies stay first-party and there's no CORS."
   layers={[
-    { label: "Client", nodes: [{ title: "Browser (PWA)", text: "Installable, English and Spanish" }], link: "Same-origin requests" },
-    { label: "Web", nodes: [{ title: "SvelteKit 3", text: "Renders the UI and forwards /api/* to the API", accent: true }], link: "/api/* proxied" },
-    { label: "API", nodes: [{ title: "NestJS 12", text: "All business logic, auth and AI gating", accent: true }, { title: "AI provider", text: "Optional, with the user's own key", muted: true }], link: "Drizzle ORM" },
-    { label: "Data", nodes: [{ title: "PostgreSQL 18", text: "32 tables, money as integer minor units" }] },
+    {
+      label: "Client",
+      nodes: [
+        { title: "Browser (PWA)", text: "Installable, English and Spanish" },
+      ],
+      link: "Same-origin requests",
+    },
+    {
+      label: "Web",
+      nodes: [
+        {
+          title: "SvelteKit 3",
+          text: "Renders the UI and forwards /api/* to the API",
+          accent: true,
+        },
+      ],
+      link: "/api/* proxied",
+    },
+    {
+      label: "API",
+      nodes: [
+        {
+          title: "NestJS 12",
+          text: "All business logic, auth and AI gating",
+          accent: true,
+        },
+        {
+          title: "AI provider",
+          text: "Optional, with the user's own key",
+          muted: true,
+        },
+      ],
+      link: "Drizzle ORM",
+    },
+    {
+      label: "Data",
+      nodes: [
+        {
+          title: "PostgreSQL 18",
+          text: "32 tables, money as integer minor units",
+        },
+      ],
+    },
   ]}
 />
 
@@ -74,11 +116,32 @@ The repository is split so the important rules don't depend on any framework:
   title="Which code may import which"
   subtitle="Apps depend on packages, never the other way around, and core and contracts never import from an app."
   layers={[
-    { label: "Apps", nodes: [{ title: "apps/web", text: "Imports contracts only" }, { title: "apps/api", text: "Imports core, contracts and db" }], link: "Depend on" },
-    { label: "Packages", nodes: [{ title: "packages/contracts", text: "Zod schemas and error codes", accent: true }, { title: "packages/core", text: "Money and ledger rules, no I/O", accent: true }, { title: "packages/db", text: "Drizzle schema and migrations" }] },
+    {
+      label: "Apps",
+      nodes: [
+        { title: "apps/web", text: "Imports contracts only" },
+        { title: "apps/api", text: "Imports core, contracts and db" },
+      ],
+      link: "Depend on",
+    },
+    {
+      label: "Packages",
+      nodes: [
+        {
+          title: "packages/contracts",
+          text: "Zod schemas and error codes",
+          accent: true,
+        },
+        {
+          title: "packages/core",
+          text: "Money and ledger rules, no I/O",
+          accent: true,
+        },
+        { title: "packages/db", text: "Drizzle schema and migrations" },
+      ],
+    },
   ]}
 />
-
 
 Every API response uses the same envelope (`{ success, data }` or `{ success, error }`), and the error codes live in the shared contracts, so the web app can react to each one.
 
@@ -97,24 +160,75 @@ The schema has 32 tables in third normal form. A few decisions shape all of it:
   source="packages/db/src/schema in the SaveSphere repository"
   code
   groups={[
-    { name: "Ledger", items: ["accounts", "transactions", "transaction_entries", "categories", "tags", "transaction_tags", "merchants", "currencies", "exchange_rates", "attachments"] },
-    { name: "Planning", items: ["budgets", "budget_limits", "goals", "goal_allocations", "recurring_rules", "subscriptions", "purchase_evaluations"] },
-    { name: "AI and insights", items: ["ai_providers", "user_ai_credentials", "ai_usage", "insights", "reports"] },
-    { name: "Notifications and channels", items: ["notifications", "notification_preferences", "push_subscriptions", "channel_identities", "outbox_events"] },
-    { name: "Accounts and auth", items: ["users", "sessions", "auth_accounts", "verifications", "user_settings"] },
+    {
+      name: "Ledger",
+      items: [
+        "accounts",
+        "transactions",
+        "transaction_entries",
+        "categories",
+        "tags",
+        "transaction_tags",
+        "merchants",
+        "currencies",
+        "exchange_rates",
+        "attachments",
+      ],
+    },
+    {
+      name: "Planning",
+      items: [
+        "budgets",
+        "budget_limits",
+        "goals",
+        "goal_allocations",
+        "recurring_rules",
+        "subscriptions",
+        "purchase_evaluations",
+      ],
+    },
+    {
+      name: "AI and insights",
+      items: [
+        "ai_providers",
+        "user_ai_credentials",
+        "ai_usage",
+        "insights",
+        "reports",
+      ],
+    },
+    {
+      name: "Notifications and channels",
+      items: [
+        "notifications",
+        "notification_preferences",
+        "push_subscriptions",
+        "channel_identities",
+        "outbox_events",
+      ],
+    },
+    {
+      name: "Accounts and auth",
+      items: [
+        "users",
+        "sessions",
+        "auth_accounts",
+        "verifications",
+        "user_settings",
+      ],
+    },
   ]}
 />
 
 Here's what double entry looks like for two everyday movements. Amounts are an example, stored as integers in minor units:
 
-| Transaction | Entry | Account | Amount |
-| ----------- | ----- | ------- | -----: |
-| Groceries   | 1     | Checking | −85,000 |
-| Move to savings | 1 | Checking | −500,000 |
-| Move to savings | 2 | Savings  | +500,000 |
+| Transaction     | Entry | Account  |   Amount |
+| --------------- | ----- | -------- | -------: |
+| Groceries       | 1     | Checking |  −85,000 |
+| Move to savings | 1     | Checking | −500,000 |
+| Move to savings | 2     | Savings  | +500,000 |
 
 The balance of each account is the sum of its entries, so a transfer can never leave money "in flight" between two accounts.
-
 
 ## Optional AI
 
@@ -124,13 +238,21 @@ Each user decides whether to use AI. The API checks, in order, whether the user 
   title="How the API decides whether AI is available"
   subtitle="Checked in this order for every request that needs AI."
   steps={[
-    { title: "User opted out?", text: "Then AI is off for them, whatever keys exist." },
+    {
+      title: "User opted out?",
+      text: "Then AI is off for them, whatever keys exist.",
+    },
     { title: "User's own key", text: "If they saved an active key, use it." },
-    { title: "Instance key", text: "Otherwise, use the shared key if the server has one." },
-    { title: "Unavailable", text: "Show the feature locked, with the reason and a link to settings." },
+    {
+      title: "Instance key",
+      text: "Otherwise, use the shared key if the server has one.",
+    },
+    {
+      title: "Unavailable",
+      text: "Show the feature locked, with the reason and a link to settings.",
+    },
   ]}
 />
-
 
 Keys are encrypted with AES-256-GCM, tested with a real call before they're saved, and never sent back to the browser apart from their last four characters. Features like insights and "can I afford it?" are designed to work with rules alone and use AI only to explain the result, so the numbers always come from code. In tests, a fake provider gives deterministic answers, so no test ever calls a real AI API.
 
@@ -155,7 +277,6 @@ Keys are encrypted with AES-256-GCM, tested with a real call before they're save
   ]}
 />
 
-
 ## What works and what's next
 
 Working now: sign-up and sign-in, settings, accounts, categories, transactions with monthly summaries, savings goals, AI key management, and turning a sentence into a transaction with AI. On the web side, there's a dashboard, the transaction list, a sheet for recording movements, first-account setup and savings vaults.
@@ -164,13 +285,28 @@ Working now: sign-up and sign-in, settings, accounts, categories, transactions w
   title="Progress since the restart"
   source="Commit history of DanielPenalozaB/savesphere"
   items={[
-    { date: "Oct 20, 2026", title: "Monorepo scaffold", text: "Apps, packages, CI with grouped Dependabot updates, and the main-branch ruleset." },
-    { date: "Oct 23, 2026", title: "Design system and auth", text: "The Stitch design tokens, the app shell, and the sign-in and sign-up screens." },
-    { date: "Oct 26, 2026", title: "The ledger in the UI", text: "Dashboard, transaction list, the record-movement sheet and savings vaults." },
-    { date: "Oct 27, 2026", title: "Steadier CI", text: "Pre-bundled browser test dependencies and a 15-minute timeout on the test job." },
+    {
+      date: "Oct 20, 2026",
+      title: "Monorepo scaffold",
+      text: "Apps, packages, CI with grouped Dependabot updates, and the main-branch ruleset.",
+    },
+    {
+      date: "Oct 23, 2026",
+      title: "Design system and auth",
+      text: "The Stitch design tokens, the app shell, and the sign-in and sign-up screens.",
+    },
+    {
+      date: "Oct 26, 2026",
+      title: "The ledger in the UI",
+      text: "Dashboard, transaction list, the record-movement sheet and savings vaults.",
+    },
+    {
+      date: "Oct 27, 2026",
+      title: "Steadier CI",
+      text: "Pre-bundled browser test dependencies and a 15-minute timeout on the test job.",
+    },
   ]}
 />
-
 
 Next on the list:
 

@@ -29,7 +29,9 @@ const { title, subtitle, source, shots, columns = 2 } = Astro.props;
 ---
 
 <Figure title={title} subtitle={subtitle} source={source}>
-  <div class={`grid grid-cols-1 gap-4 ${columns === 2 ? "sm:grid-cols-2" : ""}`}>
+  <div
+    class={`grid grid-cols-1 gap-4 ${columns === 2 ? "sm:grid-cols-2" : ""}`}
+  >
     {
       shots.map((s) => (
         <figure class={`flex flex-col gap-2 ${s.wide ? "sm:col-span-2" : ""}`}>
@@ -44,7 +46,11 @@ const { title, subtitle, source, shots, columns = 2 } = Astro.props;
               src={s.src}
               alt={s.alt}
               widths={[480, 960, 1440]}
-              sizes={s.wide || columns === 1 ? "(max-width: 768px) 100vw, 720px" : "(max-width: 640px) 100vw, 360px"}
+              sizes={
+                s.wide || columns === 1
+                  ? "(max-width: 768px) 100vw, 720px"
+                  : "(max-width: 640px) 100vw, 360px"
+              }
               format="webp"
               quality={80}
               loading="lazy"
@@ -55,7 +61,11 @@ const { title, subtitle, source, shots, columns = 2 } = Astro.props;
                 src={s.dark}
                 alt={s.alt}
                 widths={[480, 960, 1440]}
-                sizes={s.wide || columns === 1 ? "(max-width: 768px) 100vw, 720px" : "(max-width: 640px) 100vw, 360px"}
+                sizes={
+                  s.wide || columns === 1
+                    ? "(max-width: 768px) 100vw, 720px"
+                    : "(max-width: 640px) 100vw, 360px"
+                }
                 format="webp"
                 quality={80}
                 loading="lazy"
@@ -63,7 +73,11 @@ const { title, subtitle, source, shots, columns = 2 } = Astro.props;
               />
             )}
           </a>
-          {s.caption && <figcaption class="text-xs text-[color:var(--viz-text-2)]">{s.caption}</figcaption>}
+          {s.caption && (
+            <figcaption class="text-xs text-[color:var(--viz-text-2)]">
+              {s.caption}
+            </figcaption>
+          )}
         </figure>
       ))
     }

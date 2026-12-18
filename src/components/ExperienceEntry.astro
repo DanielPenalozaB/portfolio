@@ -43,12 +43,14 @@ const period = `${format(entry.start)} — ${entry.end ? format(entry.end) : t("
         loading="lazy"
       />
       <p
-        class="m-0! text-lg leading-8 font-medium text-nowrap text-stone-600 group-hover:text-[#6C969D] group-hover:underline dark:text-stone-300 md:text-2xl"
+        class="m-0! text-lg leading-8 font-medium text-nowrap text-stone-600 group-hover:text-[#6C969D] group-hover:underline md:text-2xl dark:text-stone-300"
       >
         {entry.company}
       </p>
     </a>
-    <span class="m-0! text-lg leading-8 font-medium text-stone-400 dark:text-stone-500 md:text-xl">
+    <span
+      class="m-0! text-lg leading-8 font-medium text-stone-400 md:text-xl dark:text-stone-500"
+    >
       {period}
     </span>
   </div>

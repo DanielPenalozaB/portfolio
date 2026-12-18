@@ -21,29 +21,31 @@ const optimizedProfile = await getProfileImage();
   <div id="profile-flipper" class="preserve-3d relative h-full w-full">
     <!-- Front Side (Image) -->
     <div class="absolute inset-0 backface-hidden">
-      {optimizedProfile ? (
-        <Image
-          src={optimizedProfile}
-          alt="Daniel Peñaloza"
-          width={256}
-          height={256}
-          format="webp"
-          quality={80}
-          loading="eager"
-          class="h-full w-full rounded-4xl! object-cover"
-          fetchpriority="high"
-        />
-      ) : (
-        <img
-          src={profileImage}
-          alt="Daniel Peñaloza"
-          width="256"
-          height="256"
-          loading="eager"
-          class="h-full w-full rounded-4xl! object-cover"
-          fetchpriority="high"
-        />
-      )}
+      {
+        optimizedProfile ? (
+          <Image
+            src={optimizedProfile}
+            alt="Daniel Peñaloza"
+            width={256}
+            height={256}
+            format="webp"
+            quality={80}
+            loading="eager"
+            class="h-full w-full rounded-4xl! object-cover"
+            fetchpriority="high"
+          />
+        ) : (
+          <img
+            src={profileImage}
+            alt="Daniel Peñaloza"
+            width="256"
+            height="256"
+            loading="eager"
+            class="h-full w-full rounded-4xl! object-cover"
+            fetchpriority="high"
+          />
+        )
+      }
       <!-- Click indicator -->
       <div
         class="absolute -right-2 -bottom-2 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-md"
@@ -75,17 +77,17 @@ const optimizedProfile = await getProfileImage();
       >
         {
           PROFILE_MARQUEES.map((slider) => (
-            <div class="marquee-container overflow-hidden first:border-t-0 last:border-b-0 border-y-4 border-stone-700 py-2">
+            <div class="marquee-container overflow-hidden border-y-4 border-stone-700 py-2 first:border-t-0 last:border-b-0">
               <div
                 class={`marquee-track marquee-${slider.direction} flex w-max gap-6`}
               >
                 {[...slider.words, ...slider.words].map((word) => (
-                  <span class="whitespace-nowrap text-lg font-medium uppercase text-stone-700">
+                  <span class="text-lg font-medium whitespace-nowrap text-stone-700 uppercase">
                     {word}
                   </span>
                 ))}
               </div>
-              <span class="absolute top-0 left-0 rounded-sm rounded-l-none bg-[#52757A] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+              <span class="absolute top-0 left-0 rounded-sm rounded-l-none bg-[#52757A] px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white uppercase">
                 {slider.label}
               </span>
             </div>

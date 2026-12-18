@@ -21,13 +21,20 @@ The catalog, cart, promotions and checkout all work against the API, with demo d
 
 <StatGrid
   stats={[
-    { value: "26", label: "Demo products", note: "Seeded from the design on first boot" },
+    {
+      value: "26",
+      label: "Demo products",
+      note: "Seeded from the design on first boot",
+    },
     { value: "14", label: "Categories" },
     { value: "3 + 3", label: "Promo codes and automatic promotions" },
-    { value: "5", label: "Custom public endpoints", note: "All validated with Zod" },
+    {
+      value: "5",
+      label: "Custom public endpoints",
+      note: "All validated with Zod",
+    },
   ]}
 />
-
 
 ## The storefront
 
@@ -50,14 +57,40 @@ The Strapi content model covers products (simple, variable or bundles, with ingr
   source="backend/src in the ecommerce repository"
   code
   groups={[
-    { name: "Catalog", items: ["product", "product-variant", "product-option", "product-option-value"] },
-    { name: "Taxonomy", items: ["category", "brand", "collection", "tag", "skin-concern", "ingredient"] },
+    {
+      name: "Catalog",
+      items: [
+        "product",
+        "product-variant",
+        "product-option",
+        "product-option-value",
+      ],
+    },
+    {
+      name: "Taxonomy",
+      items: [
+        "category",
+        "brand",
+        "collection",
+        "tag",
+        "skin-concern",
+        "ingredient",
+      ],
+    },
     { name: "Promotions", items: ["promotion", "promotion-code"] },
-    { name: "Commerce", items: ["order", "shipping-method", "sample", "newsletter-subscriber", "review"] },
+    {
+      name: "Commerce",
+      items: [
+        "order",
+        "shipping-method",
+        "sample",
+        "newsletter-subscriber",
+        "review",
+      ],
+    },
     { name: "Content", items: ["menu", "page", "homepage", "global"] },
   ]}
 />
-
 
 A few rules keep the store honest:
 
@@ -74,44 +107,85 @@ Promotions can be a percentage, a fixed amount, free shipping, buy X get Y, or a
   title="What a price quote goes through"
   subtitle="POST /api/orders/quote runs this on the server, and checkout runs it again before creating the order."
   steps={[
-    { title: "Stock", text: "Each variant in the cart is checked against available stock." },
-    { title: "Automatic promotions", text: "Applied first, in order of priority." },
-    { title: "Customer code", text: "Applied next. A code that can't be combined is rejected with a message." },
-    { title: "Gifts and free shipping", text: "Always combine with the other discounts." },
-    { title: "Shipping, samples and VAT", text: "Added to produce the total, with discounts split across order lines." },
+    {
+      title: "Stock",
+      text: "Each variant in the cart is checked against available stock.",
+    },
+    {
+      title: "Automatic promotions",
+      text: "Applied first, in order of priority.",
+    },
+    {
+      title: "Customer code",
+      text: "Applied next. A code that can't be combined is rejected with a message.",
+    },
+    {
+      title: "Gifts and free shipping",
+      text: "Always combine with the other discounts.",
+    },
+    {
+      title: "Shipping, samples and VAT",
+      text: "Added to produce the total, with discounts split across order lines.",
+    },
   ]}
 />
 
-
 ## Stack
 
-| Layer      | Technology                                                                 |
-| ---------- | -------------------------------------------------------------------------- |
-| Storefront | Nuxt 4, TypeScript, Tailwind CSS v4, shadcn-vue, Pinia, vee-validate, Zod  |
-| API        | Strapi 5 in TypeScript, Zod validation                                      |
-| Database   | PostgreSQL in the Docker stack; throwaway SQLite databases in tests        |
-| Deployment | Docker Compose with Postgres, Strapi, Nuxt and Caddy                       |
-| Quality    | Airbnb ESLint, commitlint, lint-staged, GitHub Actions CI                  |
+| Layer      | Technology                                                                |
+| ---------- | ------------------------------------------------------------------------- |
+| Storefront | Nuxt 4, TypeScript, Tailwind CSS v4, shadcn-vue, Pinia, vee-validate, Zod |
+| API        | Strapi 5 in TypeScript, Zod validation                                    |
+| Database   | PostgreSQL in the Docker stack; throwaway SQLite databases in tests       |
+| Deployment | Docker Compose with Postgres, Strapi, Nuxt and Caddy                      |
+| Quality    | Airbnb ESLint, commitlint, lint-staged, GitHub Actions CI                 |
 
 <Layers
   title="Deployment"
   subtitle="One Docker Compose stack. Caddy serves the store and the CMS from the same domain."
   layers={[
-    { label: "Edge", nodes: [{ title: "Caddy", text: "Storefront domain plus a cms. subdomain, with automatic HTTPS" }], link: "Reverse proxy" },
-    { label: "Apps", nodes: [{ title: "Nuxt 4", text: "Server-rendered storefront", accent: true }, { title: "Strapi 5", text: "Headless commerce API and admin", accent: true }], link: "SQL" },
-    { label: "Data", nodes: [{ title: "PostgreSQL", text: "Catalog, orders, promotions and content" }] },
+    {
+      label: "Edge",
+      nodes: [
+        {
+          title: "Caddy",
+          text: "Storefront domain plus a cms. subdomain, with automatic HTTPS",
+        },
+      ],
+      link: "Reverse proxy",
+    },
+    {
+      label: "Apps",
+      nodes: [
+        { title: "Nuxt 4", text: "Server-rendered storefront", accent: true },
+        {
+          title: "Strapi 5",
+          text: "Headless commerce API and admin",
+          accent: true,
+        },
+      ],
+      link: "SQL",
+    },
+    {
+      label: "Data",
+      nodes: [
+        {
+          title: "PostgreSQL",
+          text: "Catalog, orders, promotions and content",
+        },
+      ],
+    },
   ]}
 />
 
-
 ## Testing
 
-| Layer                  | What it covers                                                        |
-| ---------------------- | --------------------------------------------------------------------- |
-| API unit               | The promotion engine, validation schemas and seed helpers              |
-| API integration        | Permissions, catalog, quote and checkout, promotions, stock and moderation, against a real Strapi on a throwaway database |
-| Storefront             | Variant logic, filters, the cart, forms and product cards             |
-| End-to-end             | Shopping journeys, mobile layout and WCAG 2.1 AA accessibility checks with axe, in Playwright |
+| Layer           | What it covers                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| API unit        | The promotion engine, validation schemas and seed helpers                                                                 |
+| API integration | Permissions, catalog, quote and checkout, promotions, stock and moderation, against a real Strapi on a throwaway database |
+| Storefront      | Variant logic, filters, the cart, forms and product cards                                                                 |
+| End-to-end      | Shopping journeys, mobile layout and WCAG 2.1 AA accessibility checks with axe, in Playwright                             |
 
 ## What's next
 

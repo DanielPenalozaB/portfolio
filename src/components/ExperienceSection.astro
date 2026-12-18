@@ -19,7 +19,9 @@ const t = useTranslations(locale);
     >
       {t("experience.title")}
     </h2>
-    <div class="reveal reveal-delay-1 flex w-full flex-col divide-y-2 divide-stone-300 dark:divide-stone-700">
+    <div
+      class="reveal reveal-delay-1 flex w-full flex-col divide-y-2 divide-stone-300 dark:divide-stone-700"
+    >
       {EXPERIENCE.map((entry) => <ExperienceEntry entry={entry} />)}
     </div>
   </div>

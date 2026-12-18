@@ -35,13 +35,13 @@ I want one app that handles all four, with a clean mobile interface and nothing 
 
 Users would build routines around the muscle groups they want to work:
 
-| Section | Example Exercises |
-| ------- | ----------------- |
-| **Push** | Bench press, overhead press, tricep dips |
-| **Pull** | Deadlift, barbell rows, pull-ups |
-| **Legs** | Squats, leg press, Romanian deadlifts |
+| Section  | Example Exercises                          |
+| -------- | ------------------------------------------ |
+| **Push** | Bench press, overhead press, tricep dips   |
+| **Pull** | Deadlift, barbell rows, pull-ups           |
+| **Legs** | Squats, leg press, Romanian deadlifts      |
 | **Core** | Planks, cable crunches, hanging leg raises |
-| **Arms** | Bicep curls, skull crushers, hammer curls |
+| **Arms** | Bicep curls, skull crushers, hammer curls  |
 
 Each routine would support a custom exercise order, sets, reps and weight for each exercise, a rest timer between sets, and notes.
 
@@ -73,14 +73,14 @@ Starting a routine would switch the app to a focused workout screen:
 
 ## Planned architecture
 
-| Technology | Role |
-| ---------- | ---- |
-| **Flutter** | Cross-platform mobile UI framework |
-| **Dart** | Application logic and state management |
-| **FastAPI** | Python backend for API and data processing |
+| Technology     | Role                                               |
+| -------------- | -------------------------------------------------- |
+| **Flutter**    | Cross-platform mobile UI framework                 |
+| **Dart**       | Application logic and state management             |
+| **FastAPI**    | Python backend for API and data processing         |
 | **PostgreSQL** | Database for users, routines, and exercise library |
-| **SQLite** | Local device storage for offline support |
-| **Matplotlib** | Server-side progress chart generation |
+| **SQLite**     | Local device storage for offline support           |
+| **Matplotlib** | Server-side progress chart generation              |
 
 ```
 ┌──────────────────┐     ┌──────────────────┐     ┌──────────────┐
@@ -101,13 +101,18 @@ The app would work offline first. Gyms often have bad reception, so routines and
   title="Planned offline sync"
   subtitle="A design, not built yet."
   steps={[
-    { title: "Log a set", text: "Saved to local SQLite at once, marked as not synced." },
-    { title: "Wait for a connection", text: "A background isolate retries periodically." },
+    {
+      title: "Log a set",
+      text: "Saved to local SQLite at once, marked as not synced.",
+    },
+    {
+      title: "Wait for a connection",
+      text: "A background isolate retries periodically.",
+    },
     { title: "Resolve conflicts", text: "Last write wins, by timestamp." },
     { title: "Mark as synced", text: "The server now has the same record." },
   ]}
 />
-
 
 The approaches I plan to use for the hard parts:
 

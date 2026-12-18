@@ -35,9 +35,17 @@ It's live at [recoagua.com](https://recoagua.com), and the code lives in two rep
 
 <StatGrid
   stats={[
-    { value: "410", label: "Households surveyed", note: "95% confidence, 5% margin of error" },
+    {
+      value: "410",
+      label: "Households surveyed",
+      note: "95% confidence, 5% margin of error",
+    },
     { value: "26", label: "Use cases modeled" },
-    { value: "113", label: "Documented tests", note: "All passing after fixes" },
+    {
+      value: "113",
+      label: "Documented tests",
+      note: "All passing after fixes",
+    },
     { value: "15 / 15", label: "Usability participants who finished" },
   ]}
 />
@@ -112,20 +120,29 @@ We used ICONIX for the software, which goes from use cases to robustness diagram
   subtitle="Findings from testing fed back into requirements and design."
   steps={[
     { title: "Diagnosis", text: "Household survey of 410 homes" },
-    { title: "Requirements", text: "26 use cases and a 13-screen Figma prototype" },
-    { title: "Development", text: "ICONIX for the software, ADDIE for the guides" },
+    {
+      title: "Requirements",
+      text: "26 use cases and a 13-screen Figma prototype",
+    },
+    {
+      title: "Development",
+      text: "ICONIX for the software, ADDIE for the guides",
+    },
     { title: "Verification", text: "113 tests documented following IEEE 829" },
-    { title: "Validation", text: "Usability study with 15 people and an exploratory session with 10" },
+    {
+      title: "Validation",
+      text: "Usability study with 15 people and an exploratory session with 10",
+    },
   ]}
 />
 
-| Layer      | Technology                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------ |
+| Layer      | Technology                                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
 | Frontend   | Next.js 16, React 19, TanStack Query and Table, React Hook Form with Zod, Tailwind CSS, Mapbox GL, Recharts |
-| Backend    | NestJS, TypeORM, Swagger docs, rate limiting, email with Resend                                  |
-| Database   | PostgreSQL                                                                                       |
-| Security   | bcrypt for passwords, 1-hour JWTs with renewal, role guards, HTTPS                               |
-| Deployment | Three Docker containers (frontend, API, database) on an Ubuntu VPS managed with Coolify          |
+| Backend    | NestJS, TypeORM, Swagger docs, rate limiting, email with Resend                                             |
+| Database   | PostgreSQL                                                                                                  |
+| Security   | bcrypt for passwords, 1-hour JWTs with renewal, role guards, HTTPS                                          |
+| Deployment | Three Docker containers (frontend, API, database) on an Ubuntu VPS managed with Coolify                     |
 
 We compared each piece with alternatives. Next.js beat Angular and Vue because server rendering loads fast on low-end phones. NestJS beat Django and Rails for its modular structure and because it let us use TypeScript on both sides. PostgreSQL beat MySQL and MongoDB for full ACID transactions on a schema we didn't expect to change much.
 
@@ -133,9 +150,34 @@ We compared each piece with alternatives. Next.js beat Angular and Vue because s
   title="Deployment"
   subtitle="Three containers on one VPS (Ubuntu 22.04) managed with Coolify. Each layer can scale on its own."
   layers={[
-    { label: "Client", nodes: [{ title: "Phone or browser", text: "Mobile-first, from 320 px wide" }], link: "HTTPS" },
-    { label: "Containers", nodes: [{ title: "Next.js", text: "Server-rendered pages", accent: true }, { title: "NestJS REST API", text: "Modules, services, JWT and role guards", accent: true }], link: "TCP 5432" },
-    { label: "Data", nodes: [{ title: "PostgreSQL", text: "Users, guides, modules, blocks, zones and progress" }] },
+    {
+      label: "Client",
+      nodes: [
+        { title: "Phone or browser", text: "Mobile-first, from 320 px wide" },
+      ],
+      link: "HTTPS",
+    },
+    {
+      label: "Containers",
+      nodes: [
+        { title: "Next.js", text: "Server-rendered pages", accent: true },
+        {
+          title: "NestJS REST API",
+          text: "Modules, services, JWT and role guards",
+          accent: true,
+        },
+      ],
+      link: "TCP 5432",
+    },
+    {
+      label: "Data",
+      nodes: [
+        {
+          title: "PostgreSQL",
+          text: "Users, guides, modules, blocks, zones and progress",
+        },
+      ],
+    },
   ]}
 />
 
@@ -143,8 +185,16 @@ We compared each piece with alternatives. Next.js beat Angular and Vue because s
   title="From prototype to product"
   subtitle="The map module in the first Figma prototype (then called H2OCollect), and as it shipped."
   shots={[
-    { src: prototype, alt: "Figma prototype of the map screen, with notes on what the user would see", caption: "Figma prototype" },
-    { src: screenMap, alt: "The finished map module in RecoAgua, with zones marked on a map of Cali", caption: "The finished map module" },
+    {
+      src: prototype,
+      alt: "Figma prototype of the map screen, with notes on what the user would see",
+      caption: "Figma prototype",
+    },
+    {
+      src: screenMap,
+      alt: "The finished map module in RecoAgua, with zones marked on a map of Cali",
+      caption: "The finished map module",
+    },
   ]}
 />
 
@@ -179,9 +229,21 @@ The calculator estimates how much rainwater a home could collect. Rainfall comes
   ]}
   result={{ label: "Rainwater per year", value: "24,000 L" }}
   derived={[
-    { label: "Savings per year", value: "COP 65,640", note: "At 2.735 COP per liter" },
-    { label: "CO₂ avoided per year", value: "12 kg", note: "0.5 kg per 1,000 L" },
-    { label: "Available per person", value: "32.9 L/day", note: "For 2 people" },
+    {
+      label: "Savings per year",
+      value: "COP 65,640",
+      note: "At 2.735 COP per liter",
+    },
+    {
+      label: "CO₂ avoided per year",
+      value: "12 kg",
+      note: "0.5 kg per 1,000 L",
+    },
+    {
+      label: "Available per person",
+      value: "32.9 L/day",
+      note: "For 2 people",
+    },
   ]}
 />
 
@@ -229,11 +291,32 @@ Administrators and moderators manage users, guides, modules and blocks, cities, 
   title="The platform"
   subtitle="Screens from the deployed app, used in the thesis defense. Personal details are hidden."
   shots={[
-    { src: screenGuides, alt: "The guides screen with guides, progress and challenges", caption: "Guides, progress and challenges" },
-    { src: screenCalculator, alt: "The rainwater calculator form and its results", caption: "Rainwater calculator" },
-    { src: screenMap, alt: "Map of Cali with rainfall zones", caption: "Rainfall zone map" },
-    { src: screenProfile, alt: "A user profile with experience points and badges", caption: "Profile with points and badges" },
-    { src: screenAdmin, alt: "The admin dashboard with users, completed guides, active challenges and participation", caption: "Admin dashboard", wide: true },
+    {
+      src: screenGuides,
+      alt: "The guides screen with guides, progress and challenges",
+      caption: "Guides, progress and challenges",
+    },
+    {
+      src: screenCalculator,
+      alt: "The rainwater calculator form and its results",
+      caption: "Rainwater calculator",
+    },
+    {
+      src: screenMap,
+      alt: "Map of Cali with rainfall zones",
+      caption: "Rainfall zone map",
+    },
+    {
+      src: screenProfile,
+      alt: "A user profile with experience points and badges",
+      caption: "Profile with points and badges",
+    },
+    {
+      src: screenAdmin,
+      alt: "The admin dashboard with users, completed guides, active challenges and participation",
+      caption: "Admin dashboard",
+      wide: true,
+    },
   ]}
 />
 
@@ -276,8 +359,16 @@ Then we tested it with people. 15 participants used Useberry to sign in, complet
   subtitle="Where participants clicked, and the paths they took. 12 of 15 went straight in; 3 repeated the screen."
   source="Useberry study, 15 participants"
   shots={[
-    { src: heatmap, alt: "Click heatmap of the sign-in screen", caption: "Click heatmap" },
-    { src: userFlow, alt: "Flow diagram: 15 participants start, 12 go straight to the home page, 3 repeat sign-in", caption: "Paths through sign-in" },
+    {
+      src: heatmap,
+      alt: "Click heatmap of the sign-in screen",
+      caption: "Click heatmap",
+    },
+    {
+      src: userFlow,
+      alt: "Flow diagram: 15 participants start, 12 go straight to the home page, 3 repeat sign-in",
+      caption: "Paths through sign-in",
+    },
   ]}
 />
 

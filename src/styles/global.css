@@ -89,7 +89,7 @@ input {
   --prose-headings: var(--color-stone-800);
   --prose-body: var(--color-stone-700);
   --prose-bold: var(--color-stone-800);
-  --prose-links: #6C969D;
+  --prose-links: #6c969d;
   --prose-code: var(--color-stone-800);
   --prose-code-bg: var(--color-stone-200);
   --prose-pre-bg: var(--color-stone-800);
@@ -104,7 +104,7 @@ input {
   --prose-headings: var(--color-stone-100);
   --prose-body: var(--color-stone-300);
   --prose-bold: var(--color-stone-100);
-  --prose-links: #97D0D9;
+  --prose-links: #97d0d9;
   --prose-code: var(--color-stone-200);
   --prose-code-bg: var(--color-stone-700);
   --prose-pre-bg: var(--color-stone-900);
