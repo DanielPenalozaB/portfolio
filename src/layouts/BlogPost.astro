@@ -8,6 +8,7 @@ import {
   useTranslations,
   type Locale,
 } from "../i18n";
+import { ogImagePath } from "../og/card";
 import Layout from "./Layout.astro";
 
 type Props = CollectionEntry<"blog">["data"];
@@ -21,6 +22,7 @@ const t = useTranslations(locale);
   title={title}
   description={description}
   image={heroImage}
+  ogImagePath={heroImage ? undefined : ogImagePath(Astro.url.pathname)}
   hasTranslation={false}
   fallbackAltPath={getLocalizedPath("/blog", locale === "en" ? "es" : "en")}
 >

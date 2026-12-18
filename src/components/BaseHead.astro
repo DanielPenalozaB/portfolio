@@ -11,21 +11,30 @@ interface Props {
   title: string;
   description: string;
   image?: ImageMetadata;
+  /** A generated social card (see src/og/card.tsx), 1200×630. Takes precedence over `image`. */
+  ogImagePath?: string;
   preloadLCP?: boolean;
 }
 
 const locale: Locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const { title, description, image, preloadLCP = false } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  ogImagePath,
+  preloadLCP = false,
+} = Astro.props;
 
 // Default social card: 1200×630 generated in the site's style (see public/images/og-default.jpg).
 // Page images (e.g. blog covers) are re-encoded to a 1200px JPEG for social crawlers.
-const pageOg = image
-  ? await getImage({ src: image, width: 1200, format: "jpg", quality: 85 })
-  : undefined;
+const pageOg =
+  image && !ogImagePath
+    ? await getImage({ src: image, width: 1200, format: "jpg", quality: 85 })
+    : undefined;
 const ogImage = new URL(
-  pageOg ? pageOg.src : "/images/og-default.jpg",
+  ogImagePath ?? pageOg?.src ?? "/images/og-default.jpg",
   Astro.site,
 );
 const ogWidth = pageOg ? pageOg.attributes.width : 1200;
