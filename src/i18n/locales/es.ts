@@ -24,6 +24,9 @@ export default {
   "experience.title": "Experiencia",
   "experience.subtitle": "Dónde he trabajado y qué he construido.",
   "experience.present": "Actualidad",
+  "experience.details.show": "Ver detalles",
+  "experience.details.hide": "Ocultar detalles",
+  "experience.stack": "Tecnologías",
   "certificates.title": "Certificados",
   "certificates.subtitle":
     "Aprendizaje continuo en acción. Una muestra de mis certificaciones especializadas—referentes de mi trayectoria profesional y rigor técnico.",

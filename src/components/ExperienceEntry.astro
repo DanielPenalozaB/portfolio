@@ -4,9 +4,10 @@ import { getLocaleFromUrl, useTranslations, type Locale } from "../i18n";
 
 interface Props {
   entry: ExperienceType;
+  index: number;
 }
 
-const { entry } = Astro.props;
+const { entry, index } = Astro.props;
 const locale: Locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 
@@ -17,41 +18,92 @@ const monthYear = new Intl.DateTimeFormat(locale, {
 });
 const format = (ym: string) => monthYear.format(new Date(`${ym}-01T00:00:00Z`));
 const period = `${format(entry.start)} — ${entry.end ? format(entry.end) : t("experience.present")}`;
+const detailsId = `experience-details-${index}`;
 ---
 
-<div
-  class="relative flex w-full flex-col items-stretch justify-between gap-4 px-2 py-4 md:flex-row md:items-center md:p-6"
->
-  <h3
-    class="m-0! h-min text-2xl! font-medium text-stone-600! md:text-4xl! md:leading-14! dark:text-stone-200!"
+<!--
+  The details are always in the HTML (readable by search engines and screen readers);
+  how they are revealed depends on data-exp-variant on #experience (see global.css).
+-->
+<article class="exp-entry relative w-full px-2 py-4 md:p-6">
+  <div
+    class="flex w-full flex-col items-stretch justify-between gap-4 md:flex-row md:items-center"
   >
-    {entry.role}
-  </h3>
-  <div class="flex flex-col items-end md:gap-2">
-    <a
-      href={entry.companyUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="group flex items-center gap-2"
-    >
-      <img
-        src={entry.logo}
-        alt=""
-        width="24"
-        height="24"
-        class="h-full max-h-4 w-full max-w-4 md:max-h-6 md:max-w-6"
-        loading="lazy"
-      />
-      <p
-        class="m-0! text-lg leading-8 font-medium text-nowrap text-stone-600 group-hover:text-[#6C969D] group-hover:underline md:text-2xl dark:text-stone-300"
+    <div class="flex flex-col items-start gap-2">
+      <h3
+        class="m-0! h-min text-2xl! font-medium text-stone-600! md:text-4xl! md:leading-14! dark:text-stone-200!"
       >
-        {entry.company}
-      </p>
-    </a>
-    <span
-      class="m-0! text-lg leading-8 font-medium text-stone-400 md:text-xl dark:text-stone-500"
-    >
-      {period}
-    </span>
+        {entry.role}
+      </h3>
+      <button
+        type="button"
+        class="exp-toggle items-center gap-1.5 rounded-md text-sm font-medium text-[#52757A] hover:text-[#456267] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52757A] dark:text-[#8fb3b9] dark:hover:text-[#a9c6cb]"
+        aria-expanded="false"
+        aria-controls={detailsId}
+        data-label-show={t("experience.details.show")}
+        data-label-hide={t("experience.details.hide")}
+      >
+        <span class="exp-toggle-label">{t("experience.details.show")}</span>
+        <svg
+          class="exp-toggle-icon h-4 w-4"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+            clip-rule="evenodd"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="flex flex-col items-end md:gap-2">
+      <a
+        href={entry.companyUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="group flex items-center gap-2"
+      >
+        <img
+          src={entry.logo}
+          alt=""
+          width="24"
+          height="24"
+          class="h-full max-h-4 w-full max-w-4 md:max-h-6 md:max-w-6"
+          loading="lazy"
+        />
+        <p
+          class="m-0! text-lg leading-8 font-medium text-nowrap text-stone-600 group-hover:text-[#6C969D] group-hover:underline md:text-2xl dark:text-stone-300"
+        >
+          {entry.company}
+        </p>
+      </a>
+      <span
+        class="m-0! text-lg leading-8 font-medium text-stone-400 md:text-xl dark:text-stone-500"
+      >
+        {period}
+      </span>
+    </div>
   </div>
-</div>
+  <div class="exp-details" id={detailsId}>
+    <div class="exp-details-inner">
+      <p
+        class="m-0! max-w-3xl pt-4 text-base leading-7 text-stone-600 md:text-lg md:leading-8 dark:text-stone-300"
+      >
+        {entry.description[locale]}
+      </p>
+      <ul
+        class="m-0! flex list-none! flex-wrap gap-2 p-0! pt-4!"
+        aria-label={t("experience.stack")}
+      >
+        {
+          entry.tags.map((tag) => (
+            <li class="m-0! rounded-full border border-stone-300 px-3 py-0.5 text-sm text-stone-600 dark:border-stone-600 dark:text-stone-300">
+              {tag}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</article>
