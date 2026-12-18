@@ -24,6 +24,9 @@ export default {
   "experience.title": "Experience",
   "experience.subtitle": "Where I've worked and what I've built.",
   "experience.present": "Present",
+  "experience.details.show": "Show details",
+  "experience.details.hide": "Hide details",
+  "experience.stack": "Stack",
   "certificates.title": "Certificates",
   "certificates.subtitle":
     "Continuous learning in action. A showcase of my specialized certifications—benchmarks of my professional journey and technical rigor.",
