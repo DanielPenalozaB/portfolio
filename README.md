@@ -107,6 +107,8 @@ docker run -p 8080:8080 portfolio
 
 The multi-stage Dockerfile builds with Node 22 and serves with Nginx Alpine. Static assets under `/_astro/` are cached with immutable headers for 1 year.
 
+Cloudflare caches the pages in front of the server. After each push to `master`, the **Purge Cloudflare cache** workflow waits for the new version to go live and then empties that cache. How it works, the secrets it needs and what to do when it fails: [docs/deployment.md](docs/deployment.md).
+
 ## License
 
 MIT
