@@ -11,7 +11,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
+    "test:visual:docker": "docker run --rm --ipc=host -v \"$PWD\":/work -w /work -e CI= mcr.microsoft.com/playwright:v1.66.1-noble npx playwright test -c playwright.visual.config.ts",
+    "test:visual:update": "docker run --rm --ipc=host -v \"$PWD\":/work -w /work -e CI= mcr.microsoft.com/playwright:v1.66.1-noble npx playwright test -c playwright.visual.config.ts --update-snapshots"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.0",
