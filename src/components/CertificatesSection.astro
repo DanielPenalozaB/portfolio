@@ -5,6 +5,9 @@ import CertificateCard from "./CertificateCard.astro";
 
 const locale: Locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
+// Two cards per row on desktop; the "More incoming" card takes the leftover cell, or the
+// whole last row when the certificates already fill their rows.
+const placeholderSpan = CERTIFICATES.length % 2 === 0 ? "md:col-span-2" : "";
 ---
 
 <section
@@ -24,13 +27,18 @@ const t = useTranslations(locale);
         {t("certificates.subtitle")}
       </p>
     </div>
-    <div class="grid grid-flow-col grid-cols-[300px] grid-rows-[repeat(3,300px)] gap-4 md:grid-cols-[repeat(2,300px)] md:grid-rows-[repeat(2,300px)] md:gap-8">
+    <div class="grid auto-rows-[300px] grid-cols-[300px] gap-4 md:grid-cols-[repeat(2,300px)] md:gap-8">
       {CERTIFICATES.map((cert) => (
         <CertificateCard certificate={cert} />
       ))}
 
       <!-- "More incoming" placeholder card -->
-      <div class="relative flex h-full w-full flex-col items-center justify-center gap-16 overflow-hidden rounded-4xl bg-stone-800 p-4 md:row-span-2">
+      <div
+        class:list={[
+          "relative flex h-full w-full flex-col items-center justify-center gap-10 overflow-hidden rounded-4xl bg-stone-800 p-4",
+          placeholderSpan,
+        ]}
+      >
         <p class="z-10 m-0! text-xl font-medium tracking-widest text-stone-300">
           {t("certificates.moreIncoming")}
         </p>
