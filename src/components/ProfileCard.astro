@@ -21,35 +21,31 @@ const optimizedProfile = await getProfileImage();
   <div id="profile-flipper" class="preserve-3d relative h-full w-full">
     <!-- Front Side (Image) -->
     <div class="absolute inset-0 backface-hidden">
-      {
-        optimizedProfile ? (
-          <Image
-            src={optimizedProfile}
-            alt="Daniel Peñaloza"
-            width={256}
-            height={256}
-            format="webp"
-            quality={80}
-            loading="eager"
-            class="h-full w-full rounded-4xl! object-cover"
-            fetchpriority="high"
-          />
-        ) : (
-          <img
-            src={profileImage}
-            alt="Daniel Peñaloza"
-            width="256"
-            height="256"
-            loading="eager"
-            class="h-full w-full rounded-4xl! object-cover"
-            fetchpriority="high"
-          />
-        )
-      }
+      {optimizedProfile ? (
+        <Image
+          src={optimizedProfile}
+          alt="Daniel Peñaloza"
+          width={256}
+          height={256}
+          format="webp"
+          quality={80}
+          loading="eager"
+          class="h-full w-full rounded-4xl! object-cover"
+          fetchpriority="high"
+        />
+      ) : (
+        <img
+          src={profileImage}
+          alt="Daniel Peñaloza"
+          width="256"
+          height="256"
+          loading="eager"
+          class="h-full w-full rounded-4xl! object-cover"
+          fetchpriority="high"
+        />
+      )}
       <!-- Click indicator -->
-      <div
-        class="absolute -right-2 -bottom-2 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-md"
-      >
+      <div class="absolute -right-2 -bottom-2 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-md">
         <svg
           width="16"
           height="16"
@@ -61,38 +57,30 @@ const optimizedProfile = await getProfileImage();
           stroke-linejoin="round"
         >
           <path d="M15 15l6 6m-6-6v4.8m0-4.8h4.8"></path>
-          <path
-            d="M9 19.8V14H4.2M9 9l-6-6m6 6V4.2M9 9H4.2M15 4.2V9m0 0h4.8M15 9l6-6"
-          ></path>
+          <path d="M9 19.8V14H4.2M9 9l-6-6m6 6V4.2M9 9H4.2M15 4.2V9m0 0h4.8M15 9l6-6"></path>
         </svg>
       </div>
     </div>
 
     <!-- Back Side (Infinite sliders) -->
-    <div
-      class="absolute inset-0 flex rotate-y-180 rounded-4xl border-4 border-slate-700 bg-white p-6 backface-hidden"
-    >
-      <div
-        class="flex flex-col justify-between overflow-hidden rounded-lg border-4 border-slate-700"
-      >
-        {
-          PROFILE_MARQUEES.map((slider) => (
-            <div class="marquee-container overflow-hidden border-y-4 border-stone-700 py-2 first:border-t-0 last:border-b-0">
-              <div
-                class={`marquee-track marquee-${slider.direction} flex w-max gap-6`}
-              >
-                {[...slider.words, ...slider.words].map((word) => (
-                  <span class="text-lg font-medium whitespace-nowrap text-stone-700 uppercase">
-                    {word}
-                  </span>
-                ))}
-              </div>
-              <span class="absolute top-0 left-0 rounded-sm rounded-l-none bg-[#52757A] px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white uppercase">
-                {slider.label}
-              </span>
+    <div class="absolute inset-0 flex rotate-y-180 rounded-4xl border-4 border-slate-700 bg-white p-6 backface-hidden">
+      <div class="flex flex-col justify-between overflow-hidden rounded-lg border-4 border-slate-700">
+        {PROFILE_MARQUEES.map((slider) => (
+          <div class="marquee-container overflow-hidden border-y-4 border-stone-700 py-2 first:border-t-0 last:border-b-0">
+            <div
+              class={`marquee-track marquee-${slider.direction} flex w-max gap-6`}
+            >
+              {[...slider.words, ...slider.words].map((word) => (
+                <span class="text-lg font-medium whitespace-nowrap text-stone-700 uppercase">
+                  {word}
+                </span>
+              ))}
             </div>
-          ))
-        }
+            <span class="absolute top-0 left-0 rounded-sm rounded-l-none bg-[#52757A] px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white uppercase">
+              {slider.label}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   </div>

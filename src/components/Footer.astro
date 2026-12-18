@@ -14,46 +14,38 @@ const year = new Date().getFullYear();
 const optimizedProfile = await getProfileImage();
 ---
 
-<footer
-  class="flex h-[625px] flex-col justify-end bg-linear-to-b from-stone-200/5 via-[#b0c4c8] to-[#8aabb2] dark:from-stone-900/5 dark:via-[#2a4a4f] dark:to-[#1f3b3f]"
->
-  <div
-    class="mx-auto flex w-full max-w-5xl flex-col items-center px-6 pt-20 pb-8 sm:px-10"
-  >
+<footer class="flex h-[625px] flex-col justify-end bg-linear-to-b from-stone-200/5 via-[#b0c4c8] to-[#8aabb2] dark:from-stone-900/5 dark:via-[#2a4a4f] dark:to-[#1f3b3f]">
+  <div class="mx-auto flex w-full max-w-5xl flex-col items-center px-6 pt-20 pb-8 sm:px-10">
     <!-- Main content -->
-    <div
-      class="flex w-fit flex-col gap-12 pb-12 md:w-full md:flex-row md:items-start md:justify-between"
-    >
+    <div class="flex w-fit flex-col gap-12 pb-12 md:w-full md:flex-row md:items-start md:justify-between">
       <!-- Left: Made with + photo -->
       <div class="flex flex-col gap-5">
         <p class="text-sm font-medium text-white!">
           {t("footer.madeWith")} ❤️ {t("footer.andPassion")}
           <br />— Daniel Peñaloza
         </p>
-        {
-          optimizedProfile ? (
-            <Image
-              src={optimizedProfile}
-              alt="Daniel Peñaloza"
-              width={96}
-              height={96}
-              densities={[1, 2, 3]}
-              format="webp"
-              quality={80}
-              loading="lazy"
-              class="h-24 w-24 rounded-2xl object-cover shadow-md"
-            />
-          ) : (
-            <img
-              src="/images/profile.png"
-              alt="Daniel Peñaloza"
-              width="96"
-              height="96"
-              loading="lazy"
-              class="h-24 w-24 rounded-2xl object-cover shadow-md"
-            />
-          )
-        }
+        {optimizedProfile ? (
+          <Image
+            src={optimizedProfile}
+            alt="Daniel Peñaloza"
+            width={96}
+            height={96}
+            densities={[1, 2, 3]}
+            format="webp"
+            quality={80}
+            loading="lazy"
+            class="h-24 w-24 rounded-2xl object-cover shadow-md"
+          />
+        ) : (
+          <img
+            src="/images/profile.png"
+            alt="Daniel Peñaloza"
+            width="96"
+            height="96"
+            loading="lazy"
+            class="h-24 w-24 rounded-2xl object-cover shadow-md"
+          />
+        )}
       </div>
 
       <!-- Right: Pages + Social columns -->
@@ -122,10 +114,10 @@ const optimizedProfile = await getProfileImage();
     </div>
 
     <!-- Bottom bar -->
-    <div
-      class="flex flex-col items-center justify-between gap-2 border-t border-white/20 pt-6 text-xs text-white/50 sm:flex-row md:w-full"
-    >
-      <span>&copy; {t("footer.copyright")} {year}</span>
+    <div class="flex flex-col items-center justify-between gap-2 border-t border-white/20 pt-6 text-xs text-white/50 sm:flex-row md:w-full">
+      <span>
+        &copy; {t("footer.copyright")} {year}
+      </span>
       <span>{t("footer.rights")}</span>
     </div>
   </div>

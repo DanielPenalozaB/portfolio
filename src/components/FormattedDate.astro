@@ -11,11 +11,9 @@ const formattedLocale = locale === "es" ? "es-ES" : "en-US";
 ---
 
 <time datetime={date.toISOString()}>
-  {
-    date.toLocaleDateString(formattedLocale, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    })
-  }
+  {date.toLocaleDateString(formattedLocale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  })}
 </time>

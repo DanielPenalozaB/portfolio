@@ -44,27 +44,25 @@ const altPath = getLocalizedPath(canonicalPath, altLocale);
       image={image}
       preloadLCP={preloadLCP}
     />
-    {
-      hasTranslation && (
-        <>
-          <link
-            rel="alternate"
-            hreflang={locale}
-            href={new URL(canonicalPath, Astro.site)}
-          />
-          <link
-            rel="alternate"
-            hreflang={altLocale}
-            href={new URL(altPath, Astro.site)}
-          />
-          <link
-            rel="alternate"
-            hreflang="x-default"
-            href={new URL(canonicalPath.replace(/^\/(en|es)/, ""), Astro.site)}
-          />
-        </>
-      )
-    }
+    {hasTranslation && (
+      <>
+        <link
+          rel="alternate"
+          hreflang={locale}
+          href={new URL(canonicalPath, Astro.site)}
+        />
+        <link
+          rel="alternate"
+          hreflang={altLocale}
+          href={new URL(altPath, Astro.site)}
+        />
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={new URL(canonicalPath.replace(/^\/(en|es)/, ""), Astro.site)}
+        />
+      </>
+    )}
     <script
       type="application/ld+json"
       set:html={JSON.stringify({

@@ -32,9 +32,7 @@ const t = useTranslations(locale);
       class="group flex cursor-pointer items-center gap-2 rounded-full bg-[#52757A] p-1 pl-3.5 text-sm font-medium tracking-wider text-stone-100! transition-colors hover:bg-[#456267]!"
     >
       <span>{t("hero.download")}</span>
-      <div
-        class="flex h-8 w-8 items-center justify-center rounded-full bg-stone-200 group-hover:bg-stone-100"
-      >
+      <div class="flex h-8 w-8 items-center justify-center rounded-full bg-stone-200 group-hover:bg-stone-100">
         <svg
           width="24"
           height="24"
@@ -48,13 +46,15 @@ const t = useTranslations(locale);
             stroke="#6C969D"
             stroke-width="2"
             stroke-linecap="round"
-            stroke-linejoin="round"></path>
+            stroke-linejoin="round"
+          ></path>
           <path
             d="M19 12L12 19L5 12"
             stroke="#6C969D"
             stroke-width="2"
             stroke-linecap="round"
-            stroke-linejoin="round"></path>
+            stroke-linejoin="round"
+          ></path>
         </svg>
       </div>
     </a>
@@ -66,38 +66,34 @@ const t = useTranslations(locale);
     class="pointer-events-auto absolute inset-0 z-5 flex items-center justify-center overflow-visible"
   >
     <!-- Visual Rings -->
-    {
-      ORBIT_RINGS.map((orbit) => (
-        <div
-          class="absolute rounded-full border-4 border-stone-200/50! dark:border-stone-700/50!"
-          style={{
-            width: `${orbit.radius * 2}px`,
-            height: `${orbit.radius * 2}px`,
-          }}
-        />
-      ))
-    }
+    {ORBIT_RINGS.map((orbit) => (
+      <div
+        class="absolute rounded-full border-4 border-stone-200/50! dark:border-stone-700/50!"
+        style={{
+          width: `${orbit.radius * 2}px`,
+          height: `${orbit.radius * 2}px`,
+        }}
+      />
+    ))}
 
     <!-- Orbit Arms/Items -->
-    {
-      ORBIT_RINGS.map((orbit) => (
-        <>
-          {orbit.items.map((item, idx) => {
-            const angle = (360 / orbit.items.length) * idx;
-            return (
-              <OrbitItem
-                label={item.label}
-                icon={item.icon}
-                radius={orbit.radius}
-                initialAngle={angle}
-                speed={orbit.speed}
-                direction={orbit.direction}
-              />
-            );
-          })}
-        </>
-      ))
-    }
+    {ORBIT_RINGS.map((orbit) => (
+      <>
+        {orbit.items.map((item, idx) => {
+          const angle = (360 / orbit.items.length) * idx;
+          return (
+            <OrbitItem
+              label={item.label}
+              icon={item.icon}
+              radius={orbit.radius}
+              initialAngle={angle}
+              speed={orbit.speed}
+              direction={orbit.direction}
+            />
+          );
+        })}
+      </>
+    ))}
   </div>
 
   <DotGrid

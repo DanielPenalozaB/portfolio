@@ -15,15 +15,13 @@ const projects = await getProjects("en");
 <Layout preloadLCP>
   <OrbitalHero />
   <ProjectsSection>
-    {
-      projects.map((project, index) => (
-        <ProjectCard
-          data={project.data}
-          class={index < 2 ? "lg:col-span-2" : ""}
-          isFeatured={index < 2}
-        />
-      ))
-    }
+    {projects.map((project, index) => (
+      <ProjectCard
+        data={project.data}
+        class={index < 2 ? "lg:col-span-2" : ""}
+        isFeatured={index < 2}
+      />
+    ))}
   </ProjectsSection>
   <ToolsSection />
   <ExperienceSection />

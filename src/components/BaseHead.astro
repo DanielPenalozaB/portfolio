@@ -71,17 +71,15 @@ if (preloadLCP) {
   href={new URL("rss.xml", Astro.site)}
 />
 
-{
-  lcpImageUrl && (
-    <link
-      rel="preload"
-      href={lcpImageUrl}
-      as="image"
-      type="image/webp"
-      fetchpriority="high"
-    />
-  )
-}
+{lcpImageUrl && (
+  <link
+    rel="preload"
+    href={lcpImageUrl}
+    as="image"
+    type="image/webp"
+    fetchpriority="high"
+  />
+)}
 <link
   rel="preload"
   href="/fonts/DMSans-VariableFont_opsz,wght.woff2"

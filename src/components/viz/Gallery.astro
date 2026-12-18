@@ -32,18 +32,32 @@ const { title, subtitle, source, shots, columns = 2 } = Astro.props;
   <div
     class={`grid grid-cols-1 gap-4 ${columns === 2 ? "sm:grid-cols-2" : ""}`}
   >
-    {
-      shots.map((s) => (
-        <figure class={`flex flex-col gap-2 ${s.wide ? "sm:col-span-2" : ""}`}>
-          <a
-            href={s.src.src}
-            target="_blank"
-            rel="noopener"
-            class="mx-auto block w-full overflow-hidden rounded-xl"
-            style={`border:1px solid var(--viz-border);background:var(--viz-surface);max-width:${s.src.width}px`}
-          >
+    {shots.map((s) => (
+      <figure class={`flex flex-col gap-2 ${s.wide ? "sm:col-span-2" : ""}`}>
+        <a
+          href={s.src.src}
+          target="_blank"
+          rel="noopener"
+          class="mx-auto block w-full overflow-hidden rounded-xl"
+          style={`border:1px solid var(--viz-border);background:var(--viz-surface);max-width:${s.src.width}px`}
+        >
+          <Image
+            src={s.src}
+            alt={s.alt}
+            widths={[480, 960, 1440]}
+            sizes={
+              s.wide || columns === 1
+                ? "(max-width: 768px) 100vw, 720px"
+                : "(max-width: 640px) 100vw, 360px"
+            }
+            format="webp"
+            quality={80}
+            loading="lazy"
+            class={`block h-auto w-full ${s.dark ? "dark:hidden" : ""}`}
+          />
+          {s.dark && (
             <Image
-              src={s.src}
+              src={s.dark}
               alt={s.alt}
               widths={[480, 960, 1440]}
               sizes={
@@ -54,32 +68,16 @@ const { title, subtitle, source, shots, columns = 2 } = Astro.props;
               format="webp"
               quality={80}
               loading="lazy"
-              class={`block h-auto w-full ${s.dark ? "dark:hidden" : ""}`}
+              class="hidden h-auto w-full dark:block"
             />
-            {s.dark && (
-              <Image
-                src={s.dark}
-                alt={s.alt}
-                widths={[480, 960, 1440]}
-                sizes={
-                  s.wide || columns === 1
-                    ? "(max-width: 768px) 100vw, 720px"
-                    : "(max-width: 640px) 100vw, 360px"
-                }
-                format="webp"
-                quality={80}
-                loading="lazy"
-                class="hidden h-auto w-full dark:block"
-              />
-            )}
-          </a>
-          {s.caption && (
-            <figcaption class="text-xs text-[color:var(--viz-text-2)]">
-              {s.caption}
-            </figcaption>
           )}
-        </figure>
-      ))
-    }
+        </a>
+        {s.caption && (
+          <figcaption class="text-xs text-[color:var(--viz-text-2)]">
+            {s.caption}
+          </figcaption>
+        )}
+      </figure>
+    ))}
   </div>
 </Figure>

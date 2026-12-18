@@ -52,35 +52,31 @@ const tagBg = darkStandalone
         : "bg-stone-400/15",
     ]}
   >
-    {
-      optimizedImage ? (
-        <Image
-          src={optimizedImage}
-          alt={project.title}
-          widths={[400, 560, 800, 1000, 1400]}
-          sizes={imageSizes}
-          format="webp"
-          quality={80}
-          class="aspect-video h-full w-full rounded-2xl! object-cover sm:aspect-21/9"
-          loading="lazy"
-          transition:name={`project-img-${slug}`}
-        />
-      ) : (
-        <img
-          src={project.image}
-          alt={project.title}
-          width="800"
-          height="450"
-          class="aspect-video h-full w-full rounded-2xl! object-cover sm:aspect-21/9"
-          loading="lazy"
-          transition:name={`project-img-${slug}`}
-        />
-      )
-    }
+    {optimizedImage ? (
+      <Image
+        src={optimizedImage}
+        alt={project.title}
+        widths={[400, 560, 800, 1000, 1400]}
+        sizes={imageSizes}
+        format="webp"
+        quality={80}
+        class="aspect-video h-full w-full rounded-2xl! object-cover sm:aspect-21/9"
+        loading="lazy"
+        transition:name={`project-img-${slug}`}
+      />
+    ) : (
+      <img
+        src={project.image}
+        alt={project.title}
+        width="800"
+        height="450"
+        class="aspect-video h-full w-full rounded-2xl! object-cover sm:aspect-21/9"
+        loading="lazy"
+        transition:name={`project-img-${slug}`}
+      />
+    )}
   </a>
-  <div
-    class="flex w-full flex-col items-start gap-4 sm:flex-row sm:items-center"
-  >
+  <div class="flex w-full flex-col items-start gap-4 sm:flex-row sm:items-center">
     <h3
       class:list={["min-w-0 shrink truncate text-3xl font-medium", titleColor]}
       title={project.title}
@@ -102,7 +98,8 @@ const tagBg = darkStandalone
         <g clip-path="url(#clip0_47_323)">
           <path
             d="M9.5 4.37869L12.5962 1.28244L14.7175 3.40381L11.6213 6.5H16V9.5H11.6213L14.7175 12.5962L12.5962 14.7175L9.5 11.6213V16H6.5V11.6213L3.40375 14.7175L1.2825 12.5962L4.37869 9.5H0V6.5H4.37869L1.28244 3.40375L3.40381 1.2825L6.5 4.37869V0H9.5V4.37869Z"
-            fill="#78716C"></path>
+            fill="#78716C"
+          ></path>
         </g>
         <defs>
           <clipPath id="clip0_47_323">
@@ -110,18 +107,16 @@ const tagBg = darkStandalone
           </clipPath>
         </defs>
       </svg>
-      {
-        project.tags.length > 0 && (
-          <span
-            class:list={[
-              "shrink-0 rounded-md px-2 py-1 text-sm whitespace-nowrap",
-              tagBg,
-            ]}
-          >
-            {project.tags[0]}
-          </span>
-        )
-      }
+      {project.tags.length > 0 && (
+        <span
+          class:list={[
+            "shrink-0 rounded-md px-2 py-1 text-sm whitespace-nowrap",
+            tagBg,
+          ]}
+        >
+          {project.tags[0]}
+        </span>
+      )}
     </div>
 
     <div
@@ -130,20 +125,13 @@ const tagBg = darkStandalone
         !isFeatured && "hidden",
       ]}
     >
-      {
-        project.tags
-          .slice(1, 3)
-          .map((tag) => (
-            <span
-              class:list={[
-                "rounded-md px-2 py-1 text-sm whitespace-nowrap",
-                tagBg,
-              ]}
-            >
-              {tag}
-            </span>
-          ))
-      }
+      {project.tags.slice(1, 3).map((tag) => (
+        <span
+          class:list={["rounded-md px-2 py-1 text-sm whitespace-nowrap", tagBg]}
+        >
+          {tag}
+        </span>
+      ))}
     </div>
   </div>
 </article>
