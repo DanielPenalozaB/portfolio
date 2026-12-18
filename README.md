@@ -27,6 +27,7 @@ Personal portfolio designed in Figma and built with Astro. Features orbital skil
 - Project detail pages with rich markdown case studies
 - Responsive design with mobile navigation and touch interactions
 - SEO optimized with OpenGraph, JSON-LD, canonical URLs, sitemap, and RSS
+- CV generated as a PDF at build time (English and Spanish) from the same data as the Experience section (`src/data/experience.ts`, `src/data/cv.ts`, rendered by `src/cv`)
 
 ## Project Structure
 
