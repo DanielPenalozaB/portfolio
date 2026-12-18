@@ -36,11 +36,11 @@ La idea es tener notas de las reuniones sin subir las llamadas al servidor de na
 <StatGrid
   stats={[
     {
-      value: "4",
+      value: "6",
       label: "Versiones publicadas",
-      note: "Del 28 de oct. al 2 de nov. de 2026",
+      note: "Del 28 de oct. al 13 de dic. de 2026",
     },
-    { value: "38", label: "Pull requests integrados" },
+    { value: "51", label: "Pull requests integrados" },
     {
       value: "~770 MB",
       label: "Modelos de voz",
@@ -59,7 +59,8 @@ La idea es tener notas de las reuniones sin subir las llamadas al servidor de na
 - Muestra una transcripción en vivo de tu micrófono y de la llamada, incluso en reuniones que cambian de idioma, y responde preguntas sobre la reunión mientras ocurre.
 - Escribe las notas cuando termina la reunión: un resumen, las decisiones, las tareas y las preguntas abiertas, cada una enlazada al momento en que se dijo, junto con la grabación para volver a escuchar cualquier momento. Cada sesión es un archivo Markdown en la carpeta que elijas, listo para Obsidian o cualquier editor.
 - Muestra una tarjeta y una notificación cuando alguien menciona tu nombre o te pregunta algo. ⌃⌥M marca un momento y ⌃⌥N agrega una nota rápida sin salir de la llamada.
-- Reúne las tareas de todas las reuniones en una sola lista, con las tuyas primero y las vencidas marcadas. Al tachar una, también se tacha en las notas de esa reunión.
+- Reúne las tareas de todas las reuniones en una sola lista, con las tuyas primero y las vencidas marcadas. Al tachar una, también se tacha en las notas de esa reunión. Conoce los nombres con los que te llaman, así tus tareas aparecen como tuyas aunque alguien use un apodo.
+- Al empezar una reunión, ofrece los pendientes abiertos de reuniones anteriores del mismo cuaderno. Los que elijas tienen una sección de seguimiento en las notas nuevas.
 - Reconoce a quién habla por su voz. Nombras a alguien una vez y Murmur sugiere su nombre en las reuniones siguientes, y avisa cuando un nombre no coincide con una voz.
 - Detecta cuando Teams, Slack, Zoom o una llamada en el navegador empieza a usar el micrófono y ofrece grabar. No graba nada hasta que lo aceptas.
 - Busca en todas las reuniones, organizadas en cuadernos.
@@ -212,15 +213,15 @@ La identidad de quien habla funciona en dos capas. Durante la llamada la define 
 <BarChart
   title="Lenguajes del repositorio"
   subtitle="Porcentaje del código por bytes, según GitHub."
-  source="Estadísticas de lenguajes de GitHub para DanielPenalozaB/murmur, 2 de noviembre de 2026"
+  source="Estadísticas de lenguajes de GitHub para DanielPenalozaB/murmur, 18 de diciembre de 2026"
   headers={["Lenguaje", "Porcentaje"]}
   max={100}
   highlight={["Rust"]}
   rows={[
-    { label: "Rust", value: 54.6, display: "54,6%" },
-    { label: "TypeScript", value: 41.5, display: "41,5%" },
-    { label: "Swift", value: 2.9, display: "2,9%" },
-    { label: "CSS", value: 0.5, display: "0,5%" },
+    { label: "Rust", value: 53.7, display: "53,7%" },
+    { label: "TypeScript", value: 42.0, display: "42,0%" },
+    { label: "Swift", value: 3.3, display: "3,3%" },
+    { label: "CSS", value: 0.6, display: "0,6%" },
     { label: "Shell", value: 0.4, display: "0,4%" },
   ]}
 />
@@ -273,6 +274,14 @@ Cuando la aplicación recuerda a las personas por su voz, un nombre equivocado p
 
 Cuatro grabaciones salieron con la pista del micrófono llena de ceros durante toda la llamada, mientras el audio de la llamada estaba bien. El micrófono era un audífono Bluetooth, y el mismo programa lo grababa sin problema fuera de una llamada; la causa probable es que silenciarse en Teams se transmite al audífono. Murmur nunca se silencia por su cuenta, así que hice que registre los tramos de silencio digital junto con el dispositivo, para detectarlo fácil la próxima vez.
 
+### Un micrófono que no arrancaba
+
+El registro de problemas mostró que el micrófono falló al arrancar más de cien veces en un día, siempre después de que el audífono se reconectaba. El motor de audio se quedaba colgado unos 10 segundos y luego fallaba, y Murmur lo reiniciaba en el mismo dispositivo una y otra vez. Ahora, si dos intentos seguidos no entregan audio, Murmur cambia al micrófono integrado del Mac, sigue grabando y te avisa en la pantalla en vivo.
+
+### Dos reuniones a la vez
+
+Empezar una reunión mientras la anterior todavía se guardaba podía mezclarlas: el evento de "terminado" de la primera reemplazaba la transcripción en vivo de la nueva y se perdían las notas que acababas de tomar. Ahora cada grabación tiene su propio número de ejecución, y los eventos de una ejecución anterior se ignoran.
+
 ### Registros que no llegaban a ningún lado
 
 Depurando, descubrí que el tracing de la aplicación no tenía ningún suscriptor, así que todas las advertencias se perdían. Ahora las advertencias, los errores y los panics van a un archivo en `~/Library/Logs` que rota cada 1 MB.
@@ -303,9 +312,26 @@ Depurando, descubrí que el tracing de la aplicación no tenía ningún suscript
       title: "v0.4.1",
       text: "Corrige un cierre inesperado al salir, y Whisper ahora se carga solo mientras se graba.",
     },
+    {
+      date: "4 dic. 2026",
+      title: "v0.4.2",
+      text: "Las reuniones seguidas ya no se mezclan mientras la primera todavía se guarda.",
+    },
+    {
+      date: "13 dic. 2026",
+      title: "v0.5.0",
+      text: "Seguimiento de pendientes de reuniones anteriores, tus tareas escritas como tuyas, atajos de llamada en la barra de menú y cambio al micrófono integrado cuando el otro falla.",
+    },
   ]}
 />
 
 Murmur se distribuye como un `.dmg` para Macs con Apple silicon y macOS 14.4 o posterior. En el primer uso descarga sus modelos de voz y pide acceso al micrófono y al audio del sistema. Las versiones se construyen con un workflow de GitHub Actions a partir de una etiqueta de versión, y desde la versión 0.3.0 la aplicación se actualiza sola con actualizaciones firmadas. Todavía no está notarizada por Apple.
 
 El código es de fuente disponible bajo la licencia PolyForm Shield.
+
+## Próximos pasos
+
+- [ ] Una barra de control flotante durante las llamadas, para silenciar, pausar, detener, marcar un momento o agregar una nota sin cambiar de aplicación
+- [ ] Adjuntar una agenda o notas antes de una reunión, y plantillas de notas
+- [ ] Una pantalla de Hoy con las reuniones del calendario
+- [ ] Filtros de búsqueda y una vista de tabla para la biblioteca

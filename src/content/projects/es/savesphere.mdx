@@ -19,20 +19,20 @@ import Timeline from "../../../components/viz/Timeline.astro";
 
 SaveSphere es una aplicación de finanzas personales para registrar gastos, ingresos, ahorros y suscripciones, y para planear compras. Se instala como PWA y funciona en español e inglés. La IA es opcional: cada usuario puede conectar su propia clave de Anthropic, OpenAI o Google, y la aplicación funciona igual sin ella.
 
-Está en desarrollo activo. La reinicié desde cero como monorepo el 20 de octubre de 2026, y por ahora el libro contable, las cuentas, las categorías, las metas de ahorro y la gestión de claves de IA funcionan de punta a punta.
+Está en desarrollo activo. La reinicié desde cero como monorepo el 20 de octubre de 2026. Desde entonces pasó del libro contable a presupuestos, metas de ahorro, pagos recurrentes, una proyección de flujo de caja a 60 días, un simulador de "¿Me alcanza?", desprendibles de nómina y un plan de deudas.
 
 <StatGrid
   stats={[
     {
-      value: "32",
+      value: "40",
       label: "Tablas en la base de datos",
       note: "Tercera forma normal",
     },
     { value: "2 + 3", label: "Aplicaciones y paquetes compartidos" },
     {
-      value: "4",
-      label: "Niveles de pruebas",
-      note: "De unitarias a punta a punta",
+      value: "69",
+      label: "Archivos de prueba",
+      note: "Cuatro niveles, de unitarias a punta a punta",
     },
     {
       value: "3",
@@ -105,7 +105,7 @@ SaveSphere es un monolito modular. Una sola API en NestJS tiene toda la lógica 
       nodes: [
         {
           title: "PostgreSQL 18",
-          text: "32 tablas, dinero en enteros de la unidad mínima",
+          text: "40 tablas, dinero en enteros de la unidad mínima",
         },
       ],
     },
@@ -155,7 +155,7 @@ Todas las respuestas de la API usan el mismo formato (`{ success, data }` o `{ s
 
 ## Modelo de datos
 
-El esquema tiene 32 tablas en tercera forma normal. Unas pocas decisiones lo definen:
+El esquema tiene 40 tablas en tercera forma normal. Unas pocas decisiones lo definen:
 
 - El dinero se guarda como enteros en la unidad mínima de la moneda (`bigint`), nunca como decimales de punto flotante.
 - Es un libro contable de doble entrada. Cada transacción tiene uno o más asientos con un monto con signo por cuenta: un gasto o un ingreso tiene un asiento y una transferencia tiene dos. Los saldos siempre se calculan a partir de los asientos y nunca se guardan.
@@ -164,16 +164,19 @@ El esquema tiene 32 tablas en tercera forma normal. Unas pocas decisiones lo def
 - Cada transacción tiene un `client_ref` único por usuario, así reintentar una escritura hecha sin conexión nunca crea un duplicado.
 
 <ChipGroups
-  title="Las 32 tablas, agrupadas por propósito"
-  source="packages/db/src/schema en el repositorio de SaveSphere"
+  title="Las 40 tablas, agrupadas por propósito"
+  source="packages/db/src/schema en el repositorio de SaveSphere, diciembre de 2026"
   code
   groups={[
     {
       name: "Libro contable",
       items: [
         "accounts",
+        "account_terms",
+        "account_charges",
         "transactions",
         "transaction_entries",
+        "transaction_items",
         "categories",
         "tags",
         "transaction_tags",
@@ -188,13 +191,17 @@ El esquema tiene 32 tablas en tercera forma normal. Unas pocas decisiones lo def
       items: [
         "budgets",
         "budget_limits",
+        "budget_transfers",
         "goals",
         "goal_allocations",
         "recurring_rules",
+        "recurring_occurrences",
         "subscriptions",
         "purchase_evaluations",
+        "debt_plan_items",
       ],
     },
+    { name: "Nómina", items: ["payslips", "payslip_lines"] },
     {
       name: "IA e insights",
       items: [
@@ -238,6 +245,46 @@ Así se ve la doble entrada en dos movimientos cotidianos. Los montos son un eje
 
 El saldo de cada cuenta es la suma de sus asientos, así una transferencia nunca deja dinero «en el aire» entre dos cuentas.
 
+## Planear antes de gastar
+
+Casi todo el trabajo de noviembre fue para responder una pregunta antes de que se mueva el dinero: ¿esto me va a dejar corto? Los movimientos recurrentes, como el salario, el arriendo, las tarjetas y las suscripciones, se guardan como reglas, y la aplicación registra cada uno en su fecha o te deja registrarlo antes. Con esas reglas y los saldos actuales, `packages/core` proyecta cada cuenta día por día durante los próximos 60 días.
+
+La proyección mantiene un colchón, por defecto el 10% de los gastos fijos del mes, y avisa cuando un saldo bajaría de ahí o quedaría en sobregiro. Los pagos de las tarjetas de crédito aparecen en sus fechas límite, y la página de planeación desglosa cada mes en ingresos, gastos fijos y lo que queda.
+
+<Flow
+  title="Cómo decide «¿Me alcanza?»"
+  subtitle="Solo reglas, sin IA. Se corre la misma proyección con la compra incluida."
+  steps={[
+    {
+      title: "Agregar la compra",
+      text: "Precio, cuenta con la que se paga, y un solo pago o varias cuotas con tarjeta.",
+    },
+    {
+      title: "Proyectar 90 días",
+      text: "Cada ingreso, cuenta por pagar y pago de tarjeta, más la compra nueva.",
+    },
+    {
+      title: "Revisar el colchón",
+      text: "Desde el primer pago, todos los saldos tienen que quedar por encima del colchón.",
+    },
+    {
+      title: "Veredicto",
+      text: "Te alcanza hoy, espera hasta una fecha sugerida, o no se recomienda en los próximos 60 días.",
+    },
+  ]}
+/>
+
+Cuando la respuesta es "espera", el simulador sugiere el primer día que funciona y el menor número de cuotas que alcanzaría hoy. La gráfica dibuja la proyección con la compra como una línea punteada, y la tarjeta del presupuesto muestra cuánto del sobre de esa categoría usaría.
+
+Alrededor de la proyección hay herramientas más pequeñas que salieron de usar la aplicación con números reales:
+
+- **Presupuestos** con sobres 50/30/20, y mover dinero entre sobres con un historial de cada movimiento.
+- **Metas de ahorro** que pueden guardar dinero real en una cuenta o solo apartarlo.
+- **Desprendibles de nómina** que separan un pago de salario en devengados y deducciones, y revisan que cuadren con lo que llegó.
+- **Detalle de gastos**, para dividir una factura del supermercado en productos con cantidades y precios unitarios.
+- **Un plan de deudas** con un orden de pago, el avance de cada deuda y un calendario de los próximos pagos.
+- **Condiciones de las cuentas**: intereses de la tarjeta, cuotas de manejo, seguros y el 4×1000, para ver los costos antes de que los cobren.
+
 ## IA opcional
 
 Cada usuario decide si usa IA. La API revisa, en orden, si el usuario la desactivó, si tiene una clave propia activa y si la instancia tiene una clave compartida. Si nada de eso aplica, las funciones de IA aparecen bloqueadas, con una explicación y un enlace a la configuración, en lugar de desaparecer.
@@ -262,7 +309,7 @@ Cada usuario decide si usa IA. La API revisa, en orden, si el usuario la desacti
   ]}
 />
 
-Las claves se cifran con AES-256-GCM, se prueban con una llamada real antes de guardarlas y nunca vuelven al navegador, salvo sus últimos cuatro caracteres. Funciones como los insights y "¿me alcanza para comprarlo?" están pensadas para funcionar solo con reglas y usar la IA únicamente para explicar el resultado, así los números siempre salen del código. En las pruebas, un proveedor falso da respuestas fijas, así ninguna prueba llama a una API de IA real.
+Las claves se cifran con AES-256-GCM, se prueban con una llamada real antes de guardarlas y nunca vuelven al navegador, salvo sus últimos cuatro caracteres. El simulador de "¿Me alcanza?" y la proyección funcionan solo con reglas, y la IA solo llegará a explicar un resultado, así los números siempre salen del código. En las pruebas, un proveedor falso da respuestas fijas, así ninguna prueba llama a una API de IA real.
 
 ## Pruebas
 
@@ -275,19 +322,20 @@ Las claves se cifran con AES-256-GCM, se prueban con una llamada real antes de g
 
 <BarChart
   title="Archivos de prueba por nivel"
-  source="Repositorio de SaveSphere, 2 de noviembre de 2026"
+  subtitle="Eran 30 el 2 de noviembre."
+  source="Repositorio de SaveSphere, diciembre de 2026"
   headers={["Nivel", "Archivos de prueba"]}
   rows={[
-    { label: "Unitarias", value: 18 },
-    { label: "Integración de la API", value: 6 },
-    { label: "De punta a punta", value: 4 },
-    { label: "Componentes", value: 2 },
+    { label: "Unitarias", value: 38 },
+    { label: "Integración de la API", value: 13 },
+    { label: "De punta a punta", value: 10 },
+    { label: "Componentes", value: 8 },
   ]}
 />
 
 ## Qué funciona y qué sigue
 
-Ya funciona: registro e inicio de sesión, configuración, cuentas, categorías, transacciones con resúmenes mensuales, metas de ahorro, gestión de claves de IA y convertir una frase en una transacción con IA. En la web hay un panel de inicio, la lista de movimientos, un panel para registrar movimientos, la creación de la primera cuenta y las bóvedas de ahorro.
+Desde el reinicio se han integrado 40 pull requests y la aplicación cubre el ciclo completo: registrar movimientos, planear y ver cuánto cuesta cada cuenta. La uso para mis propias finanzas, y de ahí salieron la mayoría de las funciones de arriba. Funciona en español e inglés, con la moneda, la región y la zona horaria de cada usuario.
 
 <Timeline
   title="Avance desde el reinicio"
@@ -304,22 +352,36 @@ Ya funciona: registro e inicio de sesión, configuración, cuentas, categorías,
       text: "Los tokens de diseño de Stitch, la estructura de la aplicación y las pantallas de inicio de sesión y registro.",
     },
     {
-      date: "26 oct. 2026",
+      date: "3 nov. 2026",
       title: "El libro contable en la interfaz",
       text: "Panel de inicio, lista de movimientos, el panel para registrar movimientos y las bóvedas de ahorro.",
     },
     {
-      date: "27 oct. 2026",
-      title: "CI más estable",
-      text: "Dependencias de las pruebas de navegador preempaquetadas y un límite de 15 minutos para las pruebas.",
+      date: "5 nov. 2026",
+      title: "Presupuestos y metas",
+      text: "Sobres de presupuesto 50/30/20 y metas de ahorro con su propio balance.",
+    },
+    {
+      date: "29 nov. 2026",
+      title: "Recurrentes y español",
+      text: "Suscripciones y pagos recurrentes que se registran solos, condiciones de las cuentas y la aplicación en español con formatos regionales.",
+    },
+    {
+      date: "30 nov. 2026",
+      title: 'Planeación y "¿Me alcanza?"',
+      text: "La proyección a 60 días, el simulador de compras, movimientos editables y desprendibles de nómina.",
+    },
+    {
+      date: "2 dic. 2026",
+      title: "Deudas",
+      text: "Un plan de pago con avance y un calendario de pagos, y mover dinero entre sobres del presupuesto.",
     },
   ]}
 />
 
 Lo siguiente:
 
-- [ ] Presupuestos y el planeador de compras
-- [ ] Reglas recurrentes y suscripciones
 - [ ] Insights y reportes generados por un proceso en segundo plano
-- [ ] Notificaciones push y por correo
+- [ ] Notificaciones push y por correo para los próximos pagos
 - [ ] Bots de Telegram y WhatsApp que usen la misma API
+- [ ] Una explicación opcional con IA para cada resultado del simulador

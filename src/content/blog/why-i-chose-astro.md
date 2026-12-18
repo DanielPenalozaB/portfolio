@@ -2,7 +2,7 @@
 title: "Why I Chose Astro and Why I'd Do It Again"
 description: "A deep dive into building with Astro: the performance wins, the island architecture, and how it plays beautifully with React, GSAP, TailwindCSS and everything in between."
 pubDate: "May 01 2026"
-updatedDate: "Nov 02 2026"
+updatedDate: "Dec 18 2026"
 heroImage: "../../assets/blog/why-i-chose-astro-cover.png"
 ---
 
@@ -12,7 +12,7 @@ When I started planning my portfolio, I wanted something fast and polished that 
 
 Astro renders every page to static HTML at build time, and a component that doesn't need interactivity ships no JavaScript at all.
 
-Coming from Next.js, where even a static page pays a hydration cost, that difference is big. My homepage ships about 110 KB of gzipped JS, and nearly all of it is the React runtime and WebGL code behind two interactive islands. The static content around them ships none.
+Coming from Next.js, where even a static page pays a hydration cost, that difference is big. My homepage ships 34 KB of gzipped JS on the first load: GSAP, the canvas dot grid and the router for page transitions. The React runtime and WebGL code for the one island on the page, about 82 KB more, load only when you scroll to it. The static content around them ships none.
 
 ```astro
 ---
@@ -28,16 +28,18 @@ A React component that rendered the same static text would still send the React 
 
 ## Islands
 
-The feature I lean on most is islands: you can mix frameworks on one page, and each interactive component hydrates on its own. My portfolio uses Astro components for everything static (header, footer, layout, sections), React for the DotGrid canvas and the WebGL light rays, and plain `<script>` tags for the GSAP animations and the dark mode toggle.
+The feature I lean on most is islands: you can mix frameworks on one page, and each interactive component hydrates on its own. My portfolio uses Astro components for everything static (header, footer, layout, sections), React for the WebGL light rays, and plain `<script>` tags for the GSAP animations, the canvas dot grid and the dark mode toggle.
 
-Each React island loads only when it's needed:
+A React island loads only when it's needed:
 
 ```astro
 <!-- Only hydrates when the component scrolls into view -->
-<DotGrid client:visible baseColor="#F1F0F0" darkBaseColor="#1e1b18" />
+<LightRays client:visible raysOrigin="top-left" followMouse={true} />
 ```
 
-With `client:visible`, the DotGrid doesn't start loading until the user scrolls to it, and pages without it, like blog posts, ship no React at all. Frameworks that hydrate the whole page don't give you that kind of control.
+With `client:visible`, the light rays don't start loading until the user scrolls to the Projects section, and pages without them, like blog posts, ship no React at all. Frameworks that hydrate the whole page don't give you that kind of control.
+
+The dot grid behind the hero started as a React island too. Then I noticed the homepage was downloading React before anyone scrolled, just to draw a canvas, so I rewrote it as a plain script. Sometimes the best island is no island.
 
 ## Working with my other libraries
 
@@ -75,9 +77,9 @@ GSAP runs fine inside Astro's `<script>` tags. Astro bundles them as standard ES
 
 ### React, when I need it
 
-For the parts that really are interactive, the canvas dot grid and the WebGL effects, React works well as an island. Astro handles the page and React handles the widget.
+For the WebGL light rays, which came as a React component, React works well as an island. Astro handles the page and React handles the widget.
 
-My one problem was getting the theme into the React islands. They hydrate independently, so they don't know when dark mode toggles. I solved it with a `MutationObserver` that watches the class on `<html>`:
+One problem was getting the theme into code that Astro doesn't render, like an island or the canvas script. They don't know when dark mode toggles. I solved it with a `MutationObserver` that watches the class on `<html>`; in a React island it looks like this:
 
 ```jsx
 useEffect(() => {
@@ -174,7 +176,7 @@ Astro scopes `<style>` blocks to their component by default, so global CSS you e
 
 ### Isolated React islands
 
-Islands don't share React context, because each one is its own small app. That's by design, and it means two islands that need shared state have to talk through DOM events or an observable instead. My DotGrid and WebGL effects are independent, so it didn't matter here, but it's worth knowing before you start.
+Islands don't share React context, because each one is its own small app. That's by design, and it means two islands that need shared state have to talk through DOM events or an observable instead. I only have one island, so it didn't matter here, but it's worth knowing before you start.
 
 ### Confusing build errors
 
@@ -193,9 +195,9 @@ PageSpeed Insights on the homepage, November 2, 2026 (Lighthouse 13.6, lab data)
 | First Contentful Paint   | 0.9 s  | 0.3 s   |
 | Largest Contentful Paint | 1.7 s  | 0.6 s   |
 
-Mobile runs on an emulated Moto G Power with slow 4G throttling. The homepage ships about 110 KB of gzipped JavaScript, and a production build of all 16 pages takes around 2 seconds.
+Mobile runs on an emulated Moto G Power with slow 4G throttling. The homepage ships 34 KB of gzipped JavaScript before you scroll, and a production build of all the pages takes a few seconds.
 
-For a site with GSAP animations, a React canvas, WebGL effects, dark mode, and two languages, I'm happy with that. It took some work: I preloaded the hero image, served optimized WebP, switched the fonts to woff2, and fixed a few contrast and alt-text issues before every category reached 100. The site was already fast on Astro's defaults, though, so all of that was tuning.
+For a site with GSAP animations, a canvas dot grid, WebGL effects, dark mode, and two languages, I'm happy with that. It took some work: I preloaded the hero image, served optimized WebP, switched the fonts to woff2, and fixed a few contrast and alt-text issues before every category reached 100. The site was already fast on Astro's defaults, though, so all of that was tuning.
 
 ## Would I use it for everything?
 

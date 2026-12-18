@@ -54,10 +54,14 @@ export const EXPERIENCE: ExperienceEntry[] = [
           en: [
             "Build cart and checkout features in Vue.js for REI's online store.",
             "Fix accessibility issues in the cart, such as unique labels for repeated line-item controls and sale prices that screen readers announce correctly.",
+            "Built the page where customers retry a failed payment on their order, with the deadline to fix it and clear error states.",
+            "Implement A/B test variants in the cart, such as low-stock messages, and review teammates' merge requests.",
           ],
           es: [
             "Construyo funcionalidades del carrito y del pago con Vue.js para la tienda en línea de REI.",
             "Corrijo problemas de accesibilidad en el carrito, como etiquetas únicas para los controles repetidos de cada producto y precios con descuento que los lectores de pantalla anuncian correctamente.",
+            "Construí la página donde los clientes reintentan un pago fallido de su pedido, con la fecha límite para resolverlo y estados de error claros.",
+            "Implemento variantes de pruebas A/B en el carrito, como los mensajes de pocas unidades disponibles, y reviso los merge requests del equipo.",
           ],
         },
         tags: ["Vue.js", "Accessibility"],

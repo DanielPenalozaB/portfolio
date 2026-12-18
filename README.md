@@ -7,7 +7,7 @@ Personal portfolio designed in Figma and built with Astro. Features orbital skil
 ## Tech Stack
 
 - **Astro** — Static site generation with island architecture
-- **React** — Interactive islands (canvas dot grid, WebGL light rays)
+- **React** — One island: the WebGL light rays in the Projects section, loaded when it scrolls into view
 - **TailwindCSS v4** — Utility-first styling with custom dark mode variant
 - **GSAP** — Orbital animations, profile card tilt, scroll reveals
 - **TypeScript** — Type safety across components and i18n
@@ -17,8 +17,9 @@ Personal portfolio designed in Figma and built with Astro. Features orbital skil
 ## Features
 
 - Orbital skill animation with per-ring hover deceleration
-- Interactive dot grid canvas with cursor proximity reactions
-- Class-based dark mode with FOUC prevention and React bridge via MutationObserver
+- Interactive dot grid canvas with cursor proximity reactions (a plain script, so the homepage loads no React)
+- Class-based dark mode with FOUC prevention; the dot grid redraws on theme changes via MutationObserver
+- Experience section that opens on hover or keyboard focus (touch toggle, Escape to dismiss), with a project timeline and the total experience computed from the dates
 - Full i18n (English/Spanish) with type-safe translation keys
 - Content collections for projects and blog posts with Zod schema validation
 - View Transitions API with morph animations between project cards and detail pages
@@ -33,13 +34,14 @@ Personal portfolio designed in Figma and built with Astro. Features orbital skil
 
 ```
 src/
-├── components/      # Astro + React interactive islands
+├── components/      # Astro components and the React light rays island
+├── cv/              # CV document rendered to PDF at build time
 ├── content/
 │   ├── blog/        # Blog posts (Markdown)
 │   └── projects/
 │       ├── en/      # English project content
 │       └── es/      # Spanish project content
-├── data/            # Typed constants (tools, orbits, nav links)
+├── data/            # Typed data: experience, certificates, CV details, tools, orbits
 ├── i18n/
 │   ├── locales/     # en.ts, es.ts translation files
 │   └── index.ts     # getLocaleFromUrl, useTranslations, getLocalizedPath

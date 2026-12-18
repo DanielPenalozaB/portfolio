@@ -19,13 +19,17 @@ import Timeline from "../../../components/viz/Timeline.astro";
 
 SaveSphere is a personal finance app for tracking expenses, income, savings and subscriptions, and for planning purchases. It installs as a PWA and works in English and Spanish. AI is optional: each user can connect their own Anthropic, OpenAI or Google key, and the app still works without one.
 
-It's in active development. I restarted it from scratch as a monorepo on October 20, 2026, and so far the ledger, accounts, categories, savings goals and AI key management work end to end.
+It's in active development. I restarted it from scratch as a monorepo on October 20, 2026. Since then it has grown from the ledger into budgets, savings goals, recurring payments, a 60-day cash-flow projection, a "Can I afford it?" simulator, payslips and a debt plan.
 
 <StatGrid
   stats={[
-    { value: "32", label: "Database tables", note: "Third normal form" },
+    { value: "40", label: "Database tables", note: "Third normal form" },
     { value: "2 + 3", label: "Apps and shared packages" },
-    { value: "4", label: "Test levels", note: "Unit to end-to-end" },
+    {
+      value: "69",
+      label: "Test files",
+      note: "Four levels, unit to end-to-end",
+    },
     {
       value: "3",
       label: "AI providers supported",
@@ -97,7 +101,7 @@ SaveSphere is a modular monolith. One NestJS API holds all the business logic, a
       nodes: [
         {
           title: "PostgreSQL 18",
-          text: "32 tables, money as integer minor units",
+          text: "40 tables, money as integer minor units",
         },
       ],
     },
@@ -147,7 +151,7 @@ Every API response uses the same envelope (`{ success, data }` or `{ success, er
 
 ## Data model
 
-The schema has 32 tables in third normal form. A few decisions shape all of it:
+The schema has 40 tables in third normal form. A few decisions shape all of it:
 
 - Money is stored as integer minor units (`bigint`), never as floats.
 - It's a double-entry ledger. Each transaction has one or more entries with a signed amount per account: an expense or an income has one entry and a transfer has two. Balances are always derived from the entries and never stored.
@@ -156,16 +160,19 @@ The schema has 32 tables in third normal form. A few decisions shape all of it:
 - Each transaction has a `client_ref` that's unique per user, so retrying a write made offline never creates a duplicate.
 
 <ChipGroups
-  title="The 32 tables, grouped by what they're for"
-  source="packages/db/src/schema in the SaveSphere repository"
+  title="The 40 tables, grouped by what they're for"
+  source="packages/db/src/schema in the SaveSphere repository, December 2026"
   code
   groups={[
     {
       name: "Ledger",
       items: [
         "accounts",
+        "account_terms",
+        "account_charges",
         "transactions",
         "transaction_entries",
+        "transaction_items",
         "categories",
         "tags",
         "transaction_tags",
@@ -180,13 +187,17 @@ The schema has 32 tables in third normal form. A few decisions shape all of it:
       items: [
         "budgets",
         "budget_limits",
+        "budget_transfers",
         "goals",
         "goal_allocations",
         "recurring_rules",
+        "recurring_occurrences",
         "subscriptions",
         "purchase_evaluations",
+        "debt_plan_items",
       ],
     },
+    { name: "Payroll", items: ["payslips", "payslip_lines"] },
     {
       name: "AI and insights",
       items: [
@@ -230,6 +241,46 @@ Here's what double entry looks like for two everyday movements. Amounts are an e
 
 The balance of each account is the sum of its entries, so a transfer can never leave money "in flight" between two accounts.
 
+## Planning ahead
+
+Most of the work in November went into answering one question before money moves: will this leave me short? Recurring items, such as salary, rent, cards and subscriptions, are stored as rules, and the app records each one on its date or lets you record it early. From those rules and the current balances, `packages/core` projects every account day by day for the next 60 days.
+
+The projection keeps a cushion, by default 10% of the month's fixed expenses, and warns when a balance would drop below it or go into overdraft. Credit card payments show up on their due dates, and the planning page breaks each month down by income, fixed costs and what's left.
+
+<Flow
+  title="How “Can I afford it?” decides"
+  subtitle="Rules only, no AI. The same projection runs with the purchase added."
+  steps={[
+    {
+      title: "Add the purchase",
+      text: "Price, paying account, and one payment or several installments on a card.",
+    },
+    {
+      title: "Project 90 days",
+      text: "Every income, bill and card payment, plus the new purchase.",
+    },
+    {
+      title: "Check the cushion",
+      text: "From the first payment on, every balance has to stay above the cushion.",
+    },
+    {
+      title: "Verdict",
+      text: "Affordable today, wait until a suggested date, or not recommended within 60 days.",
+    },
+  ]}
+/>
+
+When the answer is "wait", the simulator suggests the first day that works and the fewest installments that would fit today. The chart draws the projection with the purchase as a dashed line, and the budget card shows how much of the category's envelope it would use.
+
+Around the projection there are smaller tools that came from using the app with real numbers:
+
+- **Budgets** with 50/30/20 envelopes, and moving money between envelopes with a history of each move.
+- **Savings goals** that can hold real money in an account or just earmark it.
+- **Payslips** that break a salary deposit into earnings and deductions, and check that they add up to what arrived.
+- **Expense details**, to split a supermarket receipt into items with quantities and unit prices.
+- **A debt plan** with a payoff order, progress per debt and a calendar of upcoming payments.
+- **Account terms**: card interest, fees, insurance and the 4×1000 tax on Colombian bank transfers, so costs show up before they're charged.
+
 ## Optional AI
 
 Each user decides whether to use AI. The API checks, in order, whether the user turned AI off, whether they have an active key of their own, and whether the instance has a shared key. If none applies, AI features show as locked, with an explanation and a link to settings, instead of disappearing.
@@ -254,7 +305,7 @@ Each user decides whether to use AI. The API checks, in order, whether the user 
   ]}
 />
 
-Keys are encrypted with AES-256-GCM, tested with a real call before they're saved, and never sent back to the browser apart from their last four characters. Features like insights and "can I afford it?" are designed to work with rules alone and use AI only to explain the result, so the numbers always come from code. In tests, a fake provider gives deterministic answers, so no test ever calls a real AI API.
+Keys are encrypted with AES-256-GCM, tested with a real call before they're saved, and never sent back to the browser apart from their last four characters. The "Can I afford it?" simulator and the projection work on rules alone, and AI will only ever explain a result, so the numbers always come from code. In tests, a fake provider gives deterministic answers, so no test ever calls a real AI API.
 
 ## Testing
 
@@ -267,19 +318,20 @@ Keys are encrypted with AES-256-GCM, tested with a real call before they're save
 
 <BarChart
   title="Test files by level"
-  source="SaveSphere repository, November 2, 2026"
+  subtitle="Up from 30 on November 2."
+  source="SaveSphere repository, December 2026"
   headers={["Level", "Test files"]}
   rows={[
-    { label: "Unit", value: 18 },
-    { label: "API integration", value: 6 },
-    { label: "End-to-end", value: 4 },
-    { label: "Component", value: 2 },
+    { label: "Unit", value: 38 },
+    { label: "API integration", value: 13 },
+    { label: "End-to-end", value: 10 },
+    { label: "Component", value: 8 },
   ]}
 />
 
 ## What works and what's next
 
-Working now: sign-up and sign-in, settings, accounts, categories, transactions with monthly summaries, savings goals, AI key management, and turning a sentence into a transaction with AI. On the web side, there's a dashboard, the transaction list, a sheet for recording movements, first-account setup and savings vaults.
+Since the restart, 40 pull requests have been merged and the app covers the full loop: recording movements, planning ahead and checking what each account costs. I use it for my own money, which is where most of the features above came from. It works in English and Spanish, with the currency, region and time zone set per user.
 
 <Timeline
   title="Progress since the restart"
@@ -296,22 +348,36 @@ Working now: sign-up and sign-in, settings, accounts, categories, transactions w
       text: "The Stitch design tokens, the app shell, and the sign-in and sign-up screens.",
     },
     {
-      date: "Oct 26, 2026",
+      date: "Nov 3, 2026",
       title: "The ledger in the UI",
       text: "Dashboard, transaction list, the record-movement sheet and savings vaults.",
     },
     {
-      date: "Oct 27, 2026",
-      title: "Steadier CI",
-      text: "Pre-bundled browser test dependencies and a 15-minute timeout on the test job.",
+      date: "Nov 5, 2026",
+      title: "Budgets and goals",
+      text: "50/30/20 budget envelopes, and savings goals with their own balance sheet.",
+    },
+    {
+      date: "Nov 29, 2026",
+      title: "Recurring items and Spanish",
+      text: "Subscriptions and recurring payments that record themselves, account terms, and the app in Spanish with regional formats.",
+    },
+    {
+      date: "Nov 30, 2026",
+      title: 'Planning and "Can I afford it?"',
+      text: "The 60-day projection, the purchase simulator, editable movements and payslips.",
+    },
+    {
+      date: "Dec 2, 2026",
+      title: "Debts",
+      text: "A payoff plan with progress and a calendar of payments, and moving money between budget envelopes.",
     },
   ]}
 />
 
 Next on the list:
 
-- [ ] Budgets and the purchase planner
-- [ ] Recurring rules and subscriptions
 - [ ] Insights and reports, generated by a background worker
-- [ ] Web push and email notifications
+- [ ] Web push and email notifications for upcoming payments
 - [ ] Telegram and WhatsApp bots that use the same API
+- [ ] An optional AI explanation for each simulator result
