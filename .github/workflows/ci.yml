@@ -57,6 +57,36 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  visual:
+    name: Visual snapshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The reference images were made in this image (`npm run test:visual:update`); fonts
+    # render differently elsewhere, so the comparison has to run in it too.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:visual
+      # Expected, actual and diff images for every snapshot that changed.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-diffs
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest
