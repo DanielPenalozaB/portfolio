@@ -45,12 +45,32 @@ test("case study images load", async ({ page }) => {
   }
 });
 
-test("blog posts list on the blog page and open", async ({ page }) => {
-  await page.goto("/blog/");
-  const post = page.locator("main a[href^='/blog/']").first();
-  await post.click();
-  await expect(page.locator("article, main").first()).toContainText(
-    /\w{20,}|Astro/,
-  );
-  await expect(page.locator("h1")).toBeVisible();
-});
+for (const [locale, prefix] of [
+  ["en", ""],
+  ["es", "/es"],
+]) {
+  test(`the ${locale} blog lists its own posts, which open and link to their translation`, async ({
+    page,
+  }) => {
+    await page.goto(`${prefix}/blog/`);
+    const links = page.locator("main a");
+    const hrefs = await links.evaluateAll((as) =>
+      as.map((a) => a.getAttribute("href")),
+    );
+    expect(hrefs.length).toBeGreaterThan(1);
+    for (const href of hrefs)
+      expect(href).toMatch(new RegExp(`^${prefix}/blog/[^/]+/$`));
+
+    await links.first().click();
+    await expect(page).toHaveURL(new RegExp(`${prefix}/blog/[^/]+/$`));
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(page.locator("h1")).toBeVisible();
+
+    const other = locale === "en" ? "es" : "en";
+    const alternate = await page
+      .locator(`link[rel="alternate"][hreflang="${other}"]`)
+      .getAttribute("href");
+    const translation = await page.request.get(new URL(alternate!).pathname);
+    expect(translation.status()).toBe(200);
+  });
+}

@@ -1,0 +1,199 @@
+---
+title: "Why I Built Murmur, a Meeting Recorder That Stays on My Mac"
+description: "I work in English, and I kept missing what people asked me for in meetings. I couldn't use a third-party app for my notes, so I built one that keeps everything local."
+pubDate: "Dec 18 2026"
+heroImage: "../../../assets/blog/why-i-built-murmur-cover.png"
+---
+
+import Gallery from "../../../components/viz/Gallery.astro";
+import AttentionGap from "../../../components/viz/AttentionGap.astro";
+import Boundary from "../../../components/viz/Boundary.astro";
+import Dumbbell from "../../../components/viz/Dumbbell.astro";
+import Layers from "../../../components/viz/Layers.astro";
+import PairMap from "../../../components/viz/PairMap.astro";
+import popupLight from "../../../assets/images/projects/murmur/popup-light.png";
+import popupDark from "../../../assets/images/projects/murmur/popup-dark.png";
+import actionsLight from "../../../assets/images/projects/murmur/actions-light.png";
+import actionsDark from "../../../assets/images/projects/murmur/actions-dark.png";
+import notesLight from "../../../assets/images/projects/murmur/notes-light.png";
+import notesDark from "../../../assets/images/projects/murmur/notes-dark.png";
+
+At work I have meetings with people who only speak English. I'm a Spanish speaker and I understand English, so following the conversation isn't usually the problem. Keeping track of it is. While I'm working out what someone just said, the meeting has already moved on, and one of the things it moved past may have been a question for me.
+
+What I kept missing were action items. Someone would ask me for something in the middle of a longer discussion, and I'd leave the call without having registered it as mine, or knowing there was something to do but not who was waiting for it.
+
+<AttentionGap
+  title="How a request goes past me"
+  subtitle="An illustration, not a measurement."
+  meeting="The meeting"
+  listener="What I'm following"
+  point="A point being discussed"
+  request="Someone asks me for something"
+  missed="Where I miss it"
+  description="Two timelines. In the meeting, points 1 and 2 are followed by a request for me and then point 3. In mine, I'm still working out point 2 when the request goes by, and I catch up at point 3."
+/>
+
+## What I tried first
+
+I took notes by hand, but writing one thing down while listening to the next is a good way to lose both. I used the transcripts from Teams and Meet. They have every word, which meant I still had to read through the whole meeting to find the two lines that were about me. The rest of the time I relied on memory, or went back and asked.
+
+There are good apps for this, and I couldn't use them. My company's privacy requirements rule out sending meetings to a third-party service. If I wanted help, it had to run on my own machine, so I built it.
+
+<Layers
+  title="How I got to building it"
+  layers={[
+    {
+      label: "What I tried or looked at",
+      nodes: [
+        { title: "Notes by hand", text: "I missed what came next" },
+        {
+          title: "Call transcripts",
+          text: "Every word, and still a lot to read",
+        },
+        { title: "Memory", text: "I had to go back and ask" },
+        {
+          title: "Third-party apps",
+          text: "Ruled out by privacy requirements",
+          muted: true,
+        },
+      ],
+      link: "What was left",
+    },
+    {
+      nodes: [
+        {
+          title: "Murmur",
+          text: "An app that writes the notes for me and runs on my own Mac",
+          accent: true,
+        },
+      ],
+    },
+  ]}
+/>
+
+## What I needed it to do
+
+I wanted four things from every meeting: the main points, the actions to follow up, who asked for each one, and enough context to walk into the next meeting on the same topic.
+
+<PairMap
+  title="From what I needed to what it does"
+  headers={["What I needed", "What Murmur does"]}
+  pairs={[
+    {
+      from: "The main points",
+      to: "Writes a summary and the decisions, each linked to the moment it was said",
+    },
+    {
+      from: "The actions to follow up",
+      to: "Puts the tasks from every meeting in one list, with mine first",
+    },
+    {
+      from: "Who asked for each one",
+      to: "Separates the voices after the call and remembers the people I name",
+    },
+    {
+      from: "Context for the next meeting",
+      to: "Brings back what's still open when I start a new one",
+    },
+  ]}
+/>
+
+[Murmur](/projects/murmur/) is a Mac app that records the call and my microphone and transcribes them while the meeting happens. When it ends, it writes a summary, the decisions, the action items and the questions left open. Each one links to the moment it was said, so if a note looks odd I can listen to that part again instead of trusting it.
+
+<Gallery
+  columns={1}
+  shots={[
+    {
+      src: notesLight,
+      dark: notesDark,
+      alt: "A meeting's notes in Murmur, with its attendees, summary and decisions",
+      caption:
+        "Notes from a sample meeting. The small times next to each point open the recording there.",
+    },
+  ]}
+/>
+
+### My tasks in one place
+
+The action items from every meeting go into one list, with mine first and the overdue ones flagged. People don't always say my full name, so Murmur knows the different names they use for me and still marks those tasks as mine.
+
+<Gallery
+  columns={1}
+  shots={[
+    {
+      src: actionsLight,
+      dark: actionsDark,
+      alt: "Action items from several meetings in Murmur, with the quote where one of them was agreed",
+      caption:
+        "Action items from sample meetings. Each one shows what was said and who said it.",
+    },
+  ]}
+/>
+
+### Who asked
+
+A task is much less useful if I don't know who is waiting for it. After a call, Murmur separates the voices on the other side. I name a person once, and it suggests that name the next time it hears the same voice.
+
+This is the part that still makes mistakes. In big meetings it finds fewer speakers than there were people: in one standup with about 19 attendees it found 15. It asks me to confirm a name instead of deciding alone, and it warns me when a name and a voice don't seem to match.
+
+<Dumbbell
+  title="Speakers found vs. people in the meeting"
+  subtitle="Three recent standups. Attendee counts are approximate."
+  legend={["Speakers found", "Attendees"]}
+  labelHeader="Meeting"
+  min={0}
+  max={20}
+  ticks={[0, 5, 10, 15, 20]}
+  rows={[
+    { label: "Standup 1", from: 15, to: 19 },
+    { label: "Standup 2", from: 12, to: 15 },
+    { label: "Standup 3", from: 12, to: 16 },
+  ]}
+/>
+
+### Context for the next meeting
+
+When I start a meeting in the same notebook as an earlier one, Murmur shows me what's still open from before. I pick what matters, and the new notes get a section that follows up on it. Every meeting is also searchable, and saved as a plain Markdown file in a folder on my Mac.
+
+## Keeping it local
+
+The audio never leaves the computer. Transcription runs on the Mac with Whisper, and the notes are written by a language model that also runs there. You can connect a Claude or Gemini key if you prefer, and then that service receives the text of the meeting, but it's off unless you choose it.
+
+<Boundary
+  title="What stays on the Mac"
+  insideLabel="On my Mac"
+  inside={[
+    { title: "Audio", text: "The call and my microphone" },
+    { title: "Transcript", text: "Written by Whisper" },
+    { title: "Voices", text: "How Murmur recognizes people" },
+    { title: "Notes", text: "Written by a local model, saved as Markdown" },
+  ]}
+  crossing="Only if you turn it on: the meeting's text, never the audio"
+  outsideLabel="Outside, optional"
+  outside={{
+    title: "Claude or Gemini",
+    text: "With your own API key, instead of the local model",
+  }}
+/>
+
+Local storage answers the question of where the data goes. It doesn't answer whether you can record in the first place. Before you record a meeting with Murmur or anything else, tell the people in it, and check your company's rules and the law where you are. Murmur can notice that a call has started and offer to record, but it records nothing until you say yes.
+
+<Gallery
+  columns={1}
+  shots={[
+    {
+      src: popupLight,
+      dark: popupDark,
+      alt: "Murmur's card: Microsoft Teams meeting, using your microphone, with a Record button and a button to close it",
+      caption: "Murmur noticed a call. Closing the card means no recording.",
+    },
+  ]}
+/>
+
+## What changed for me
+
+I miss fewer actions. When someone asks me for something, it ends up in a list with the quote next to it, even if I didn't catch it at the time.
+
+I also listen more. I don't have to write everything down while people talk, so I can pay attention to the conversation.
+
+If you work in your second language, maybe this sounds familiar. Murmur is free to download for Apple silicon Macs [on GitHub](https://github.com/DanielPenalozaB/murmur), and the [case study](/projects/murmur/) explains how it works inside and the problems I had to solve along the way.

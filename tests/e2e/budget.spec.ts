@@ -51,6 +51,16 @@ const budgets: Record<string, Budget> = {
     fonts: 130,
     requestsBeforeScroll: 12,
   },
+  "/blog/why-i-built-murmur/": {
+    jsBeforeScroll: 10,
+    jsTotal: 10,
+    html: 28,
+    css: 5,
+    imagesBeforeScroll: 100,
+    imagesTotal: 200,
+    fonts: 130,
+    requestsBeforeScroll: 12,
+  },
 };
 
 interface Download {

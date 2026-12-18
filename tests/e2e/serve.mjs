@@ -10,6 +10,7 @@ const port = Number(process.env.PORT ?? 4410);
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
+  ".webm": "video/webm",
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".png": "image/png",

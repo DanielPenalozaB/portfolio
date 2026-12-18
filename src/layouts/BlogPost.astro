@@ -11,9 +11,13 @@ import {
 import { ogImagePath } from "../og/card";
 import Layout from "./Layout.astro";
 
-type Props = CollectionEntry<"blog">["data"];
+type Props = CollectionEntry<"blog">["data"] & {
+  /** Whether the post also exists in the other language. */
+  hasTranslation: boolean;
+};
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, hasTranslation } =
+  Astro.props;
 const locale: Locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 ---
@@ -23,7 +27,7 @@ const t = useTranslations(locale);
   description={description}
   image={heroImage}
   ogImagePath={heroImage ? undefined : ogImagePath(Astro.url.pathname)}
-  hasTranslation={false}
+  hasTranslation={hasTranslation}
   fallbackAltPath={getLocalizedPath("/blog", locale === "en" ? "es" : "en")}
 >
   <article class="flex min-h-screen flex-col items-center px-6 py-20 sm:px-10">

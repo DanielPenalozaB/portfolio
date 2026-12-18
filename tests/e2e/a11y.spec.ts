@@ -10,6 +10,8 @@ const pages = [
   "/projects/savesphere/",
   "/blog/",
   "/blog/why-i-chose-astro/",
+  "/blog/why-i-built-murmur/",
+  "/es/blog/why-i-built-murmur/",
   "/es/blog/",
   "/this-page-does-not-exist",
 ];

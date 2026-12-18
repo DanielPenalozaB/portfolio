@@ -1,0 +1,56 @@
+---
+/** A page drawn top to bottom, each section marked by the JavaScript it needs. */
+import Figure from "./Figure.astro";
+
+type Kind = "static" | "script" | "island";
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  /** Name of each kind, shown in every section so color isn't the only cue. */
+  kinds: Record<Kind, string>;
+  sections: { name: string; kind: Kind; text?: string }[];
+}
+
+const { title, subtitle, kinds, sections } = Astro.props;
+const colors: Record<Kind, string> = {
+  static: "var(--viz-muted)",
+  script: "var(--viz-1)",
+  island: "var(--viz-2)",
+};
+---
+
+<Figure title={title} subtitle={subtitle}>
+  <div class="overflow-hidden rounded-xl border border-[color:var(--viz-border)]">
+    <div
+      class="flex gap-1.5 border-b border-[color:var(--viz-border)] px-3 py-2"
+      aria-hidden="true"
+    >
+      {[0, 1, 2].map(() => (
+        <span class="h-2 w-2 rounded-full bg-[color:var(--viz-muted)]" />
+      ))}
+    </div>
+    <ol class="flex flex-col gap-1 p-2" role="list">
+      {sections.map((s) => (
+        <li
+          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg bg-[color:var(--viz-surface)] px-4 py-2.5"
+          style={`border-left:4px solid ${colors[s.kind]}`}
+        >
+          <span class="text-sm text-[color:var(--viz-text)]">
+            <span class="font-semibold">{s.name}</span>
+            {s.text && (
+              <span class="text-[color:var(--viz-text-2)]"> · {s.text}</span>
+            )}
+          </span>
+          <span class="inline-flex items-center gap-2 text-xs text-[color:var(--viz-text-2)]">
+            <span
+              class="viz-mark h-2.5 w-2.5 rounded-full"
+              style={`background:${colors[s.kind]}`}
+            />
+            {kinds[s.kind]}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Figure>
