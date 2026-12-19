@@ -267,6 +267,8 @@ Cada pull request ejecuta una revisión de formato con Prettier, `astro check`, 
   ]}
 />
 
+Las visitas se cuentan con Umami, que corre en el mismo servidor, sin cookies. Envío las páginas vistas desde el evento `astro:page-load` de Astro en vez de usar el seguimiento automático de Umami, que no contaba las navegaciones con el botón Atrás y habría abierto la hoja de vida en la pestaña en vez de descargarla.
+
 ## Rendimiento
 
 PageSpeed Insights en la página de inicio, 2 de noviembre de 2026:
@@ -386,4 +388,3 @@ Todo eso salió de un día de correcciones. Estas son las puntuaciones que cambi
 ## Próximos pasos
 
 - [ ] Agregar un formulario de contacto con una función serverless
-- [ ] Agregar analítica con herramientas que respeten la privacidad

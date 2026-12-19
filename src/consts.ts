@@ -14,3 +14,11 @@ export const NAV_LINKS: NavLink[] = [
   // { href: "/about", labelKey: "nav.about" },
   { href: "/#thoughts", labelKey: "nav.thoughts" },
 ];
+
+/** Self-hosted Umami. The website ID is public: it's in every page. See docs/analytics.md. */
+export const ANALYTICS = {
+  /** Visits are only counted on this hostname, never in development or tests. */
+  hostname: "danielpenalozab.com",
+  script: "https://stats.danielpenalozab.com/script.js",
+  websiteId: "42fdacda-2abd-4319-a45b-4e1429847315",
+};

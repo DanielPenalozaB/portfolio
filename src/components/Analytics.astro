@@ -1,0 +1,90 @@
+---
+// Cookieless visit counting with Umami; see docs/analytics.md. Umami's automatic tracking
+// is off because it misses Back navigations, counts /#sections as pages and opens the CV
+// instead of downloading it.
+---
+
+<script>
+  import { ANALYTICS } from "../consts";
+
+  interface Payload {
+    url: string;
+    title: string;
+    referrer: string;
+  }
+  interface Umami {
+    track(
+      change: (
+        defaults: Payload,
+      ) => Payload & { name?: string; data?: Record<string, string> },
+    ): void;
+  }
+
+  function startAnalytics() {
+    // Umami skips browsers with this key. ?analytics=off sets it, so the owner's visits
+    // can be left out on a phone too.
+    const choice = new URLSearchParams(location.search).get("analytics");
+    if (choice === "off") localStorage.setItem("umami.disabled", "1");
+    if (choice === "on") localStorage.removeItem("umami.disabled");
+
+    let current = "";
+    let previous = document.referrer;
+    const waiting: Array<() => void> = [];
+
+    function send(event?: { name: string; data: Record<string, string> }) {
+      // Read now: by the time the script has loaded, the visitor may be on another page.
+      const page = { url: current, title: document.title, referrer: previous };
+      const run = () =>
+        (window as unknown as { umami?: Umami }).umami?.track((defaults) => ({
+          ...defaults,
+          ...page,
+          ...event,
+        }));
+      if ("umami" in window) run();
+      else waiting.push(run);
+    }
+
+    // Fires on the first load and after every client-side navigation, Back included.
+    document.addEventListener("astro:page-load", () => {
+      const url = location.pathname + location.search;
+      if (url === current) return;
+      if (current) previous = current;
+      current = url;
+      send();
+    });
+
+    const onClick = (event: MouseEvent) => {
+      if (event.type === "auxclick" && event.button !== 1) return;
+      const link = (event.target as Element).closest<HTMLAnchorElement>(
+        "a[href]",
+      );
+      if (!link) return;
+      if (link.hasAttribute("download")) {
+        send({ name: "cv-download", data: { file: link.pathname } });
+      } else if (
+        link.protocol.startsWith("http") &&
+        link.hostname !== location.hostname
+      ) {
+        send({
+          name: "outbound-link",
+          data: { url: link.hostname + link.pathname },
+        });
+      }
+    };
+    document.addEventListener("click", onClick);
+    document.addEventListener("auxclick", onClick);
+
+    const script = document.createElement("script");
+    script.src = ANALYTICS.script;
+    script.async = true;
+    script.dataset.websiteId = ANALYTICS.websiteId;
+    script.dataset.autoTrack = "false";
+    script.dataset.doNotTrack = "true";
+    script.addEventListener("load", () =>
+      waiting.splice(0).forEach((run) => run()),
+    );
+    document.head.append(script);
+  }
+
+  if (location.hostname === ANALYTICS.hostname) startAnalytics();
+</script>

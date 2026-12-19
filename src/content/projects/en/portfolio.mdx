@@ -255,6 +255,8 @@ Every pull request runs a Prettier check, `astro check`, a production build, `np
   ]}
 />
 
+Visits are counted with Umami, running on the same server, without cookies. I send page views from Astro's `astro:page-load` event instead of using Umami's automatic tracking, which missed Back navigations and would have opened the CV in the tab instead of downloading it.
+
 ## Performance
 
 PageSpeed Insights on the homepage, November 2, 2026:
@@ -374,4 +376,3 @@ All of that came from one day of fixes. These are the scores that changed betwee
 ## What's next
 
 - [ ] Add a contact form backed by a serverless function
-- [ ] Add analytics with privacy-respecting tooling
