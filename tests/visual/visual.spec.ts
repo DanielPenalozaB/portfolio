@@ -14,12 +14,13 @@ async function open(page: Page, path: string) {
   await page.clock.setFixedTime(FROZEN_NOW);
   await page.goto(path, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
-  // Keep the sticky header from covering the top of each section, and hide the skip link:
+  // Keep the sticky header from covering the top of each section (relative leaves it at the
+  // top of the page at its real width, which absolute doesn't), and hide the skip link:
   // it's fixed to the viewport, so in a picture of a section taller than the screen it lands
   // somewhere different each time. Both are covered by the end-to-end tests.
   await page.addStyleTag({
     content: [
-      "body > header, header.sticky, header.fixed { position: absolute !important; }",
+      "body > header, header.sticky, header.fixed { position: relative !important; }",
       'a[href="#main-content"] { display: none !important; }',
       "canvas { visibility: hidden !important; }",
     ].join("\n"),
