@@ -31,7 +31,7 @@ It's remembered in the browser's local storage, so clearing the site's data undo
   - It misses Back navigations, since it only watches `pushState` and `replaceState`.
   - It counts `/#projects` and the other sections as separate pages.
   - Its click tracking (`data-umami-event`) cancels the click on same-tab links, so the CV would open in the tab instead of downloading.
-- Page views are sent on `astro:page-load`, which fires on the first load and after every client-side navigation.
+- Page views are sent on `astro:page-load`, which fires on the first load and after every client-side navigation. Paths always end in a slash, so `/es` and `/es/` count as one page.
 - `tests/e2e/analytics.spec.ts` serves the build under the real hostname with a stand-in for Umami, and checks all of the above.
 
 ## When no visits show up
