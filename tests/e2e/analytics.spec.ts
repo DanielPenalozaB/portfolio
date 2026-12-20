@@ -66,6 +66,22 @@ test("each page is counted once, Back included and sections not", async ({
   expect(sent).toHaveLength(3);
 });
 
+test("a page counts as the same one with and without a final slash", async ({
+  page,
+  baseURL,
+}) => {
+  const sent = await openAsProduction(page, baseURL!);
+  await page.goto(`${SITE}/es`);
+  await expect.poll(() => sent.map((s) => s.url)).toEqual(["/es/"]);
+
+  // Links inside the site have no final slash, and client-side navigation keeps them that way.
+  await page.locator("main a[href^='/es/projects/']").first().click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(new URL(page.url()).pathname).not.toMatch(/\/$/);
+  expect(sent[1].url).toMatch(/^\/es\/projects\/[^/]+\/$/);
+  expect(sent[1].referrer).toBe("/es/");
+});
+
 test("CV downloads still download, and are counted with outbound links", async ({
   page,
   baseURL,

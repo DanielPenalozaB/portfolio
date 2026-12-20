@@ -46,7 +46,8 @@
 
     // Fires on the first load and after every client-side navigation, Back included.
     document.addEventListener("astro:page-load", () => {
-      const url = location.pathname + location.search;
+      // /es and /es/ are the same page, so always count it as /es/, like the sitemap.
+      const url = location.pathname.replace(/\/?$/, "/") + location.search;
       if (url === current) return;
       if (current) previous = current;
       current = url;
