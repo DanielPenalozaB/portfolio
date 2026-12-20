@@ -1,8 +1,11 @@
+import type { Flag } from "./flags";
 import type { TranslationKey } from "./i18n";
 
 interface NavLink {
   href: string;
   labelKey: TranslationKey;
+  /** Only shown while this flag is on. */
+  flag?: Flag;
 }
 
 export const NAV_LINKS: NavLink[] = [
@@ -13,6 +16,7 @@ export const NAV_LINKS: NavLink[] = [
   // TODO: About page — bio, timeline, interests, contact form
   // { href: "/about", labelKey: "nav.about" },
   { href: "/#thoughts", labelKey: "nav.thoughts" },
+  { href: "/services", labelKey: "nav.services", flag: "services" },
 ];
 
 /** Self-hosted Umami. The website ID is public: it's in every page. See docs/analytics.md. */

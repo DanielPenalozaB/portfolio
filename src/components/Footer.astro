@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import { isEnabled } from "../flags";
 import {
   getLocaleFromUrl,
   getLocalizedPath,
@@ -83,6 +84,14 @@ const optimizedProfile = await getProfileImage();
             >
               {t("nav.thoughts")}
             </a>
+            {isEnabled("services") && (
+              <a
+                href={getLocalizedPath("/services", locale)}
+                class="text-white! transition-colors"
+              >
+                {t("nav.services")}
+              </a>
+            )}
           </nav>
         </div>
 

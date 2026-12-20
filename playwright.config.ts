@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4410;
+/** The build with every flag on (`npm run build:flags`). */
+const flagsPort = 4411;
 
 // Runs against the production build (`npm run build` first), served from dist/.
 export default defineConfig({
@@ -22,10 +24,13 @@ export default defineConfig({
       testMatch: /(experience|navigation|a11y)\.spec\.ts/,
     },
   ],
-  webServer: {
+  webServer: [
+    { port, dist: "dist" },
+    { port: flagsPort, dist: "dist-flags" },
+  ].map(({ port, dist }) => ({
     command: "node tests/e2e/serve.mjs",
     url: `http://127.0.0.1:${port}/`,
-    env: { PORT: String(port) },
+    env: { PORT: String(port), DIST: dist },
     reuseExistingServer: !process.env.CI,
-  },
+  })),
 });

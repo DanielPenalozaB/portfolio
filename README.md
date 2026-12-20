@@ -68,12 +68,13 @@ Open [localhost:4321](http://localhost:4321).
 | `npm install`                | Install dependencies                                              |
 | `npm run dev`                | Start dev server at `localhost:4321`                              |
 | `npm run build`              | Build production site to `./dist/`                                |
+| `npm run build:flags`        | Build with the hidden features on, to `./dist-flags/`             |
 | `npm run preview`            | Preview production build locally                                  |
 | `npm run check`              | Run type checking (also runs in CI with the build)                |
 | `npm run format`             | Format the codebase with Prettier                                 |
 | `npm run format:check`       | Check formatting without writing (runs in CI)                     |
 | `npm test`                   | Unit tests (Vitest)                                               |
-| `npm run test:e2e`           | End-to-end tests against `dist/` (build first)                    |
+| `npm run test:e2e`           | End-to-end tests (run `build` and `build:flags` first)            |
 | `npm run test:visual:docker` | Visual snapshots, in the Playwright Linux container (build first) |
 | `npm run test:visual:update` | Re-create the snapshots after a deliberate design change          |
 
@@ -110,6 +111,8 @@ The multi-stage Dockerfile builds with Node 22 and serves with Nginx Alpine. Sta
 Cloudflare caches the pages in front of the server. After each push to `master`, the **Purge Cloudflare cache** workflow waits for the new version to go live and then empties that cache. How it works, the secrets it needs and what to do when it fails: [docs/deployment.md](docs/deployment.md).
 
 Visits are counted with a self-hosted, cookieless Umami. What it counts, how to leave your own visits out and what to check when nothing shows up: [docs/analytics.md](docs/analytics.md).
+
+Unfinished features are merged behind flags in `src/flags.ts`. How to preview, publish or add one: [docs/feature-flags.md](docs/feature-flags.md).
 
 ## License
 

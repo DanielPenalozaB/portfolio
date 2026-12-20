@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { NAV_LINKS } from "../consts";
+import { isEnabled } from "../flags";
 import {
   getLocaleFromUrl,
   getLocalizedPath,
@@ -20,6 +21,7 @@ const altLocale: Locale = locale === "en" ? "es" : "en";
 const { altPath = getLocalizedPath(Astro.url.pathname, altLocale) } =
   Astro.props;
 const optimizedProfile = await getProfileImage();
+const navLinks = NAV_LINKS.filter(({ flag }) => !flag || isEnabled(flag));
 ---
 
 <header class="sticky top-0 z-50">
@@ -57,11 +59,11 @@ const optimizedProfile = await getProfileImage();
 
       <!-- Desktop Navigation -->
       <div class="hidden items-center gap-2 md:flex">
-        {NAV_LINKS.map((link) => (
+        {navLinks.map((link) => (
           <a
             href={getLocalizedPath(link.href, locale)}
             title={t(link.labelKey)}
-            class="px-3.5 py-2 text-base font-medium text-stone-700! transition-colors hover:text-[#6C969D] dark:text-stone-300!"
+            class="px-2 py-2 text-base lg:px-3.5 font-medium text-stone-700! transition-colors hover:text-[#6C969D] dark:text-stone-300!"
           >
             {t(link.labelKey)}
           </a>
@@ -152,7 +154,7 @@ const optimizedProfile = await getProfileImage();
     inert
     class="pointer-events-none absolute top-full left-0 isolate flex w-full origin-top -translate-y-2 flex-col gap-2 border-b border-stone-200 bg-stone-100/70 p-6 opacity-0 shadow-xl backdrop-blur-md transition-all duration-300 ease-out md:hidden dark:border-stone-700 dark:bg-stone-900/70"
   >
-    {NAV_LINKS.map((link) => (
+    {navLinks.map((link) => (
       <a
         href={getLocalizedPath(link.href, locale)}
         class="rounded-lg px-4 py-3 text-lg font-medium text-stone-700! hover:bg-stone-500/10 dark:text-stone-200!"
