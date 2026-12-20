@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-flags
 .git
 .DS_Store
 .env

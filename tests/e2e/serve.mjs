@@ -1,11 +1,11 @@
-// Serves dist/ like nginx does in production: directory indexes, the 404 page with a real
+// Serves dist/ (or DIST) like nginx does in production: directory indexes, the 404 page with a real
 // 404 status, and correct content types. Used by Playwright so the tests run against the
 // production build without depending on `astro preview`.
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 
-const root = join(process.cwd(), "dist");
+const root = join(process.cwd(), process.env.DIST ?? "dist");
 const port = Number(process.env.PORT ?? 4410);
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -48,5 +48,5 @@ createServer((req, res) => {
   });
   createReadStream(path).pipe(res);
 }).listen(port, "127.0.0.1", () => {
-  console.log(`Serving dist/ on http://127.0.0.1:${port}`);
+  console.log(`Serving ${root} on http://127.0.0.1:${port}`);
 });

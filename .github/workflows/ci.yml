@@ -47,6 +47,8 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run build
+      # A second build with the feature flags on, to test what's still hidden.
+      - run: npm run build:flags
       # Desktop and touch-phone runs: pages, links, accessibility (axe), experience,
       # navigation, theme, CV downloads and the hero dot grid, against the production build.
       - run: npm run test:e2e

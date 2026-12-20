@@ -1,0 +1,125 @@
+---
+// /services/ and /es/services/. A dynamic route, so that while the flag is off the pages
+// aren't built at all: they return the 404 page and stay out of the sitemap.
+import type { GetStaticPaths } from "astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { CV_PROFILE } from "../data/cv";
+import { SERVICES, SERVICES_PROJECTS } from "../data/services";
+import { isEnabled } from "../flags";
+import { getLocaleFromUrl } from "../i18n";
+import Layout from "../layouts/Layout.astro";
+import { getProjects } from "../utils/projects";
+
+export const getStaticPaths = (() =>
+  isEnabled("services")
+    ? [
+        { params: { services: "services" } },
+        { params: { services: "es/services" } },
+      ]
+    : []) satisfies GetStaticPaths;
+
+const locale = getLocaleFromUrl(Astro.url);
+const content = SERVICES[locale];
+const allProjects = await getProjects(locale);
+const projects = SERVICES_PROJECTS.map((slug) =>
+  allProjects.find((project) => project.id === `${locale}/${slug}`),
+).filter((project) => project !== undefined);
+const mailto = `mailto:${CV_PROFILE.email}?subject=${encodeURIComponent(content.emailSubject)}`;
+
+const h2 =
+  "dm-serif-display text-3xl font-bold text-stone-800 sm:text-4xl dark:text-stone-100";
+const body = "m-0! text-stone-600 dark:text-stone-400";
+const button =
+  "inline-flex w-fit items-center rounded-full bg-[#52757A] px-6 py-3 text-base font-medium text-white! transition-colors hover:bg-[#43636A]";
+---
+
+<Layout title={content.title} description={content.description}>
+  <div class="flex flex-col items-center px-6 py-20 sm:px-10">
+    <div class="flex w-full max-w-5xl flex-col gap-24">
+      <section class="reveal flex max-w-3xl flex-col gap-6">
+        <h1 class="dm-serif-display text-4xl leading-tight font-bold text-stone-800 sm:text-6xl dark:text-stone-100">
+          {content.heading}
+        </h1>
+        <p class:list={[body, "text-xl"]}>{content.intro}</p>
+        <a href="#contact" class={button}>
+          {content.contactHeading}
+        </a>
+      </section>
+
+      <section aria-labelledby="offers" class="flex flex-col gap-8">
+        <h2 id="offers" class={h2}>
+          {content.offersHeading}
+        </h2>
+        <ul class="m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-3">
+          {content.offers.map((offer) => (
+            <li class="flex flex-col gap-3 rounded-3xl bg-stone-200/50 p-6 dark:bg-stone-400/15">
+              <h3 class="text-xl leading-snug font-medium text-stone-800 dark:text-stone-100">
+                {offer.title}
+              </h3>
+              <p class="m-0! text-base text-stone-700 dark:text-stone-300">
+                {offer.text}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="steps" class="flex flex-col gap-8">
+        <h2 id="steps" class={h2}>
+          {content.stepsHeading}
+        </h2>
+        <ol class="m-0 grid list-none grid-cols-1 gap-8 p-0 sm:grid-cols-2">
+          {content.steps.map((step, index) => (
+            <li class="flex gap-4">
+              <span
+                aria-hidden="true"
+                class="dm-serif-display text-4xl leading-none text-[#52757A] dark:text-[#97D0D9]"
+              >
+                {index + 1}
+              </span>
+              <div class="flex flex-col gap-1">
+                <h3 class="text-lg leading-snug font-medium text-stone-800 dark:text-stone-100">
+                  {step.title}
+                </h3>
+                <p class:list={[body, "text-base"]}>{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="work" class="flex flex-col gap-8">
+        <div class="flex max-w-3xl flex-col gap-4">
+          <h2 id="work" class={h2}>
+            {content.workHeading}
+          </h2>
+          <p class:list={[body, "text-lg"]}>{content.workIntro}</p>
+        </div>
+        <div class="grid w-full grid-cols-1 gap-8 lg:grid-cols-2">
+          {projects.map((project) => (
+            <ProjectCard data={project.data} darkStandalone />
+          ))}
+        </div>
+      </section>
+
+      <section
+        id="contact"
+        aria-labelledby="contact-heading"
+        class="flex scroll-mt-32 flex-col items-start gap-5 rounded-4xl bg-stone-200/50 p-8 sm:p-12 dark:bg-stone-400/15"
+      >
+        <h2 id="contact-heading" class={h2}>
+          {content.contactHeading}
+        </h2>
+        <p class="m-0! max-w-2xl text-lg text-stone-700 dark:text-stone-300">
+          {content.contactText}
+        </p>
+        <a href={mailto} class={button}>
+          {content.contactButton}
+        </a>
+        <p class="m-0! text-base break-all text-stone-700 select-all dark:text-stone-300">
+          {CV_PROFILE.email}
+        </p>
+      </section>
+    </div>
+  </div>
+</Layout>

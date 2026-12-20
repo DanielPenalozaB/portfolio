@@ -6,6 +6,7 @@ export default {
   "nav.tnt": "T&T",
   "nav.about": "About",
   "nav.thoughts": "Blog",
+  "nav.services": "Services",
   "nav.experience": "Experience",
   "nav.certificates": "Certificates",
   "hero.greeting": "Hi, I'm",

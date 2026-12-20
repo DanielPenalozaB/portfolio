@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:flags": "FLAGS=services astro build --outDir dist-flags",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
