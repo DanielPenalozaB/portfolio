@@ -1,6 +1,6 @@
 ---
 title: "Murmur"
-description: "Una grabadora de reuniones local para macOS. Transcribe las llamadas en el propio equipo con Whisper, reconoce a quién habla por su voz y escribe notas, decisiones y tareas en Markdown, con un LLM local o tu propia clave de API."
+description: "Una grabadora de reuniones local para macOS. Transcribe las llamadas en el propio equipo, reconoce a quién habla por su voz, da seguimiento a los pendientes de reuniones anteriores y escribe notas en Markdown con un LLM local o tu propia clave de API."
 image: "/images/projects/murmur/front.png"
 tags: ["Rust", "Tauri", "Whisper", "macOS"]
 order: 1
@@ -16,6 +16,8 @@ import BarChart from "../../../components/viz/BarChart.astro";
 import Timeline from "../../../components/viz/Timeline.astro";
 import Dumbbell from "../../../components/viz/Dumbbell.astro";
 import RangeChart from "../../../components/viz/RangeChart.astro";
+import ChipGroups from "../../../components/viz/ChipGroups.astro";
+import Clip from "../../../components/viz/Clip.astro";
 import liveLight from "../../../assets/images/projects/murmur/live-light.png";
 import liveDark from "../../../assets/images/projects/murmur/live-dark.png";
 import notesLight from "../../../assets/images/projects/murmur/notes-light.png";
@@ -26,12 +28,22 @@ import speakersLight from "../../../assets/images/projects/murmur/speakers-light
 import speakersDark from "../../../assets/images/projects/murmur/speakers-dark.png";
 import libraryLight from "../../../assets/images/projects/murmur/library-light.png";
 import libraryDark from "../../../assets/images/projects/murmur/library-dark.png";
+import cardsLight from "../../../assets/images/projects/murmur/cards-light.png";
+import cardsDark from "../../../assets/images/projects/murmur/cards-dark.png";
+import followupsLight from "../../../assets/images/projects/murmur/followups-light.png";
+import followupsDark from "../../../assets/images/projects/murmur/followups-dark.png";
+import reviewLight from "../../../assets/images/projects/murmur/review-light.png";
+import reviewDark from "../../../assets/images/projects/murmur/review-dark.png";
+import liveClip from "../../../assets/images/projects/murmur/live-clip.webm";
+import liveClipPoster from "../../../assets/images/projects/murmur/live-clip.png";
+import followupClip from "../../../assets/images/projects/murmur/followup-clip.webm";
+import followupClipPoster from "../../../assets/images/projects/murmur/followup-clip.png";
 
 ## Resumen
 
-Murmur graba y transcribe reuniones de Teams, Google Meet, Slack y Zoom, todo dentro de tu Mac. La transcripción corre en el equipo con Whisper. Los resúmenes y las preguntas en vivo usan por defecto un modelo Qwen local a través de Ollama, o tu propia clave de Claude o Gemini si eliges eso para una sesión. El audio nunca sale del equipo.
+Murmur graba y transcribe reuniones de Teams, Google Meet, Slack y Zoom, todo dentro de tu Mac. La transcripción corre en el equipo con Whisper. Las notas y las preguntas en vivo usan por defecto un modelo Qwen local a través de Ollama, o tu propia clave de Claude o Gemini si la eliges. El audio nunca sale del equipo.
 
-La idea es tener notas de las reuniones sin subir las llamadas al servidor de nadie. Es una aplicación publicada que se actualiza sola.
+Es una aplicación publicada que se actualiza sola. La última versión, la 0.5.0, salió el 13 de diciembre de 2026. Da seguimiento a los pendientes de reuniones anteriores y sigue grabando cuando el micrófono de un audífono deja de funcionar.
 
 <StatGrid
   stats={[
@@ -54,16 +66,11 @@ La idea es tener notas de las reuniones sin subir las llamadas al servidor de na
   ]}
 />
 
-## Qué hace
+## Qué quería lograr
 
-- Muestra una transcripción en vivo de tu micrófono y de la llamada, incluso en reuniones que cambian de idioma, y responde preguntas sobre la reunión mientras ocurre.
-- Escribe las notas cuando termina la reunión: un resumen, las decisiones, las tareas y las preguntas abiertas, cada una enlazada al momento en que se dijo, junto con la grabación para volver a escuchar cualquier momento. Cada sesión es un archivo Markdown en la carpeta que elijas, listo para Obsidian o cualquier editor.
-- Muestra una tarjeta y una notificación cuando alguien menciona tu nombre o te pregunta algo. ⌃⌥M marca un momento y ⌃⌥N agrega una nota rápida sin salir de la llamada.
-- Reúne las tareas de todas las reuniones en una sola lista, con las tuyas primero y las vencidas marcadas. Al tachar una, también se tacha en las notas de esa reunión. Conoce los nombres con los que te llaman, así tus tareas aparecen como tuyas aunque alguien use un apodo.
-- Al empezar una reunión, ofrece los pendientes abiertos de reuniones anteriores del mismo cuaderno. Los que elijas tienen una sección de seguimiento en las notas nuevas.
-- Reconoce a quién habla por su voz. Nombras a alguien una vez y Murmur sugiere su nombre en las reuniones siguientes, y avisa cuando un nombre no coincide con una voz.
-- Detecta cuando Teams, Slack, Zoom o una llamada en el navegador empieza a usar el micrófono y ofrece grabar. No graba nada hasta que lo aceptas.
-- Busca en todas las reuniones, organizadas en cuadernos.
+Quería notas de las reuniones sin subir las llamadas al servidor de nadie y sin un bot que se uniera a la llamada. Las notas también tenían que ser mías: archivos Markdown en una carpeta que yo elija, legibles en Obsidian o en cualquier editor, con cada punto enlazado al momento en que se dijo para poder comprobarlo.
+
+La interfaz sigue un proyecto de diseño de Google Stitch y está en inglés.
 
 <Gallery
   title="La aplicación"
@@ -104,7 +111,39 @@ La idea es tener notas de las reuniones sin subir las llamadas al servidor de na
   ]}
 />
 
-## Cómo funciona
+## Tecnologías
+
+| Tema                    | Elección                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| Aplicación              | Tauri 2                                                                        |
+| Interfaz                | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, Zustand           |
+| Captura de audio        | Programa en Swift con AVAudioEngine y process taps de Core Audio (macOS 14.4+) |
+| Detección de voz        | `earshot`, en Rust puro                                                        |
+| Transcripción           | `whisper-rs` (whisper.cpp sobre Metal), large-v3-turbo                         |
+| Separación de hablantes | `sherpa-onnx` con segmentación de pyannote y embeddings de NeMo TitaNet        |
+| LLMs                    | Ollama, Anthropic y Gemini, con respuestas en streaming por SSE con `reqwest`  |
+| Almacenamiento          | Archivos Markdown y un índice SQLite con búsqueda de texto completo (FTS5)     |
+| Secretos                | El llavero de macOS; las claves de API nunca llegan a la interfaz web          |
+
+<BarChart
+  title="Lenguajes del repositorio"
+  subtitle="Porcentaje del código por bytes, según GitHub."
+  source="Estadísticas de lenguajes de GitHub para DanielPenalozaB/murmur, 21 de diciembre de 2026"
+  headers={["Lenguaje", "Porcentaje"]}
+  max={100}
+  highlight={["Rust"]}
+  rows={[
+    { label: "Rust", value: 53.7, display: "53,7%" },
+    { label: "TypeScript", value: 42.0, display: "42,0%" },
+    { label: "Swift", value: 3.3, display: "3,3%" },
+    { label: "CSS", value: 0.6, display: "0,6%" },
+    { label: "Shell", value: 0.4, display: "0,4%" },
+  ]}
+/>
+
+## Arquitectura
+
+La interfaz es una aplicación web dentro de una ventana de Tauri, y todo lo pesado ocurre en Rust. La captura de audio es la excepción: un pequeño programa en Swift llama directamente a las APIs de audio de Apple y le envía audio plano a Rust, con un proceso para el micrófono y otro para la llamada.
 
 <Flow
   title="De la llamada a tus notas"
@@ -137,11 +176,11 @@ La idea es tener notas de las reuniones sin subir las llamadas al servidor de na
   ]}
 />
 
-La identidad de quien habla funciona en dos capas. Durante la llamada la define el canal: tu micrófono se etiqueta «Me» y el audio del sistema «Them». Al terminar, los embeddings de voz separan «Them» en voces individuales que puedes nombrar, y Murmur recuerda cada voz para las reuniones siguientes.
+El código en Rust está dividido en crates que no conocen Tauri, así que el audio, la transcripción y los prompts se pueden probar por separado.
 
 <Layers
   title="Cómo está dividido el código"
-  subtitle="Los crates solo dependen de los tipos del núcleo, así el audio, la transcripción y los prompts se prueban con cargo test, sin Tauri."
+  subtitle="Ningún crate depende de Tauri, así el audio, la transcripción y los prompts se prueban solo con cargo test."
   layers={[
     {
       label: "Interfaz",
@@ -176,14 +215,17 @@ La identidad de quien habla funciona en dos capas. Durante la llamada la define 
           title: "murmur-audio",
           text: "Captura, remuestreo, detección de voz",
         },
-        { title: "murmur-stt", text: "Whisper y separación de hablantes" },
+        {
+          title: "murmur-stt",
+          text: "Whisper y separación de hablantes. También usa murmur-audio.",
+        },
         { title: "murmur-llm", text: "Proveedores, prompts, streaming" },
         {
           title: "murmur-store",
           text: "Exportación a Markdown, índice SQLite con búsqueda de texto completo",
         },
       ],
-      link: "Todos dependen solo de",
+      link: "Todos dependen de",
     },
     {
       label: "Núcleo",
@@ -198,35 +240,231 @@ La identidad de quien habla funciona en dos capas. Durante la llamada la define 
   ]}
 />
 
-| Tema                    | Elección                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| Aplicación              | Tauri 2                                                                        |
-| Interfaz                | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, Zustand           |
-| Captura de audio        | Programa en Swift con AVAudioEngine y process taps de Core Audio (macOS 14.4+) |
-| Detección de voz        | `earshot`, en Rust puro                                                        |
-| Transcripción           | `whisper-rs` (whisper.cpp sobre Metal), large-v3-turbo                         |
-| Separación de hablantes | `sherpa-onnx` con segmentación de pyannote y embeddings de NeMo TitaNet        |
-| LLMs                    | Ollama, Anthropic y Gemini, con respuestas en streaming por SSE con `reqwest`  |
-| Almacenamiento          | Archivos Markdown y un índice SQLite con búsqueda de texto completo (FTS5)     |
-| Secretos                | El llavero de macOS; las claves de API nunca llegan a la interfaz web          |
+## Modelo de datos
 
-<BarChart
-  title="Lenguajes del repositorio"
-  subtitle="Porcentaje del código por bytes, según GitHub."
-  source="Estadísticas de lenguajes de GitHub para DanielPenalozaB/murmur, 18 de diciembre de 2026"
-  headers={["Lenguaje", "Porcentaje"]}
-  max={100}
-  highlight={["Rust"]}
-  rows={[
-    { label: "Rust", value: 53.7, display: "53,7%" },
-    { label: "TypeScript", value: 42.0, display: "42,0%" },
-    { label: "Swift", value: 3.3, display: "3,3%" },
-    { label: "CSS", value: 0.6, display: "0,6%" },
-    { label: "Shell", value: 0.4, display: "0,4%" },
+Los archivos van primero y la base de datos es un índice. Algunas decisiones le dan forma:
+
+- Cada sesión es un archivo Markdown o de texto plano, y los cuadernos son carpetas reales en el disco. Si mueves o renombras un archivo en Finder, Murmur lo vuelve a encontrar.
+- Las notas van entre dos marcadores ocultos del archivo, así que regenerarlas nunca toca la transcripción ni lo que hayas escrito en otra parte.
+- Las tareas son las líneas `- [ ]` de las notas. Al tachar una en la aplicación se reescribe esa línea en el archivo, así que no hay una segunda lista que sincronizar.
+- SQLite guarda los metadatos, las líneas de la transcripción y las voces. La búsqueda usa FTS5 e ignora las tildes.
+- Las claves de API viven en el llavero de macOS y nunca llegan a la interfaz web.
+
+<ChipGroups
+  title="El índice en SQLite"
+  subtitle="Cinco tablas y un índice de búsqueda de texto completo."
+  source="crates/murmur-store/src/index.rs en el repositorio de Murmur, diciembre de 2026"
+  code
+  groups={[
+    { name: "Reuniones", items: ["sessions", "segments", "segments_fts"] },
+    {
+      name: "Hablantes",
+      items: ["session_speakers", "voices", "review_dismissed"],
+    },
+  ]}
+/>
+
+Así se ve el archivo de una sesión, resumido y con datos inventados:
+
+```md
+---
+title: "Sprint Release Review"
+date: 2026-12-21T10:30:00-05:00
+duration: "48:00"
+folder: "Work"
+session: 2026-12-21_10-30-00
+---
+
+# Sprint Release Review
+
+<!-- murmur:notes -->
+
+## Decisions
+
+- Launch on Friday morning, pending the security sign-off [00:34]
+
+## Action items
+
+- [ ] Me: update the release notes and send them to the product team [00:43]
+
+<!-- /murmur:notes -->
+
+## Transcript
+
+**Me** · 00:43  
+Sounds good. I'll update the release notes and send them to the product team.
+```
+
+## Durante la llamada
+
+La pantalla en vivo muestra la transcripción mientras la gente habla. Un modelo pequeño y rápido escribe un borrador de la frase en curso, y el grande lo reemplaza cuando la persona hace una pausa. Puedes hacer preguntas sobre la reunión mientras ocurre, y cada respuesta cita los momentos en los que se basa.
+
+<Clip
+  title="Una reunión en vivo y una pregunta sobre ella"
+  subtitle="Grabado en el modo de vista previa de la aplicación. La conversación y la respuesta son datos de ejemplo."
+  src={liveClip}
+  poster={liveClipPoster}
+  label="Grabación de pantalla: aparecen líneas nuevas en la transcripción en vivo, una de ellas marcada como pregunta para el usuario; luego alguien pregunta cuándo es el lanzamiento y hace clic en una marca de tiempo de la respuesta para ir a ese momento"
+/>
+
+Casi siempre la llamada está al frente, no Murmur, así que usa tarjetas pequeñas que quedan encima de las demás aplicaciones. Una ofrece grabar cuando Teams, Slack, Zoom o un navegador empieza a usar el micrófono; no graba nada hasta que lo aceptas. Otra aparece cuando alguien dice tu nombre. ⌃⌥M marca un momento y ⌃⌥N abre una nota de una línea, y ambas opciones también están en la barra de menú mientras se graba.
+
+<Gallery
+  columns={1}
+  title="Las tarjetas sobre otras aplicaciones"
+  shots={[
+    {
+      src: cardsLight,
+      dark: cardsDark,
+      alt: "Cuatro tarjetas pequeñas: una oferta para grabar una reunión de Microsoft Teams, una pregunta dirigida al usuario, un momento marcado y una nota rápida a medio escribir",
+      caption:
+        "Una oferta para grabar, una mención, un momento marcado y una nota rápida",
+    },
+  ]}
+/>
+
+<Flow
+  title="Cómo sabe Murmur que te están hablando"
+  subtitle="Reglas simples sobre cada línea terminada, sin usar un LLM."
+  steps={[
+    {
+      title: "Escuchar una línea",
+      text: "Solo cuentan las líneas de la llamada, no las de tu micrófono.",
+    },
+    {
+      title: "Buscar tu nombre",
+      text: "Tu nombre completo, el primero o cualquier apodo que agregues, como palabras completas y sin importar las tildes.",
+    },
+    {
+      title: "Mención o pregunta",
+      text: "Un signo de interrogación o una frase como «puedes» o «can you» la convierte en una petición.",
+    },
+    {
+      title: "Avisarte",
+      text: "Una tarjeta y una notificación si Murmur no está al frente, máximo una cada 20 segundos, y una línea en tus notas.",
+    },
+  ]}
+/>
+
+## Después de la llamada: notas y seguimiento
+
+Al detener la grabación, Murmur escribe un resumen, las decisiones, las tareas y las preguntas abiertas. Las arma con la transcripción y lo que hayas anotado, y conserva tus propias notas palabra por palabra al final. La grabación queda junto a las notas, así que puedes reproducir cualquier marca de tiempo.
+
+Conoce los nombres con los que te llaman, así que una tarea que te asignan con un apodo, o con una escritura que solo suena como tu nombre, queda como tuya. Las tareas de todas las reuniones también se reúnen en una sola lista, con las tuyas primero y las vencidas marcadas.
+
+Las reuniones que se repiten suelen dejar cosas abiertas. Al empezar una nueva, Murmur ofrece lo que sigue pendiente de las reuniones anteriores del mismo cuaderno, y las notas nuevas dicen qué pasó con cada punto.
+
+<Flow
+  title="Cómo se da seguimiento a un pendiente"
+  steps={[
+    {
+      title: "Reunir",
+      text: "Las tareas sin tachar de las reuniones anteriores del mismo cuaderno, de la más reciente a la más antigua.",
+    },
+    {
+      title: "Elegir",
+      text: "Las de la última reunión ya vienen marcadas. Cambias la selección antes de empezar.",
+    },
+    {
+      title: "Llevar",
+      text: "Inician tus notas de la reunión como viñetas simples, para que no se cuenten dos veces como tareas.",
+    },
+    {
+      title: "Informar",
+      text: "Una sección de seguimiento dice qué se habló de cada una, o que no se trató.",
+    },
+  ]}
+/>
+
+<Clip
+  title="Empezar una reunión con lo que quedó abierto"
+  subtitle="Grabado en el modo de vista previa de la aplicación, con datos de ejemplo."
+  src={followupClip}
+  poster={followupClipPoster}
+  label="Grabación de pantalla: el diálogo de nueva sesión muestra seis pendientes, se marca un tercero y, al empezar a grabar, los tres aparecen en las notas de la reunión"
+/>
+
+<Gallery
+  columns={1}
+  title="Elegir a qué dar seguimiento"
+  shots={[
+    {
+      src: followupsLight,
+      dark: followupsDark,
+      alt: "Diálogo de nueva sesión con una lista de pendientes, dos de seis marcados, y los idiomas de la reunión",
+    },
+  ]}
+/>
+
+## Quién dijo qué
+
+La identidad de quien habla funciona en dos capas. Durante la llamada la define el canal: tu micrófono se etiqueta «Me» y la llamada «Them». Al terminar, los embeddings de voz separan «Them» en voces individuales. Nombras a alguien una vez y Murmur recuerda su voz para las reuniones siguientes.
+
+<Flow
+  title="De «Them» a un nombre"
+  subtitle="Corre en el Mac cuando se detiene la grabación."
+  steps={[
+    {
+      title: "Separar",
+      text: "sherpa-onnx agrupa el audio de la llamada en voces.",
+    },
+    {
+      title: "Limpiar",
+      text: "Los fragmentos cortos se unen a la voz que coincide, y dos grupos que se parecen un 70% o más pasan a ser uno.",
+    },
+    {
+      title: "Comparar",
+      text: "Cada voz se compara con las que ya nombraste.",
+    },
+    {
+      title: "Nombrar",
+      text: "Con un 60% o más recibe el nombre. En reuniones antiguas aparece como una sugerencia que confirmas.",
+    },
+  ]}
+/>
+
+Cuando la aplicación recuerda las voces, un nombre equivocado puede propagarse. La pantalla de hablantes revisa los nombres contra las voces: si dos hablantes con el mismo nombre se parecen menos de un 50%, probablemente son dos personas, y si dos voces guardadas se parecen un 60% o más pero nunca coincidieron en una reunión, puede que sean una sola. Al corregir un nombre, la voz guardada se reconstruye con los hablantes que quedan bajo ese nombre.
+
+<RangeChart
+  title="Similitud de voz: dónde cae cada caso"
+  subtitle="Similitud entre dos embeddings de voz, de 0 (sin relación) a 1 (idénticos)."
+  headers={["Caso o regla", "Similitud"]}
+  min={0}
+  max={1}
+  ticks={[0, 0.25, 0.5, 0.75, 1]}
+  bands={[
+    { from: 0, to: 0.62, label: "Dos personas distintas (medido)" },
+    { from: 0.83, to: 0.92, label: "Una persona dividida en dos (medido)" },
+  ]}
+  markers={[
+    { at: 0.5, label: "Regla de mismo nombre" },
+    { at: 0.6, label: "Regla de voces parecidas" },
+  ]}
+/>
+
+<Gallery
+  columns={1}
+  title="Nombres que conviene revisar"
+  shots={[
+    {
+      src: reviewLight,
+      dark: reviewDark,
+      alt: "Directorio de hablantes con una sección de nombres por revisar: dos voces distintas llamadas David Kim y un hablante que quizá no sea Ana Torres",
+      caption:
+        "Cada aviso explica por qué aparece, y se puede corregir o descartar",
+    },
   ]}
 />
 
 ## Problemas que tuve que resolver
+
+### Whisper traducía la mitad de la conversación
+
+Mis reuniones mezclan inglés y español. Whisper procesa cada fragmento de audio en un solo idioma y traduce lo que se diga en otro, así que una frase en español después de una en inglés salía en inglés. Darle un prompt bilingüe o fragmentos más cortos no ayudó. Ahora un modelo pequeño identifica el idioma en varias partes de cada fragmento. Si no coinciden, Murmur corta el audio en el punto más silencioso cerca del cambio y transcribe cada lado en su idioma. Cuesta unos 150 ms por fragmento, y cerca de un segundo más cuando hay un cambio.
+
+### El audio de la llamada, tres veces más rápido
+
+Algunas transcripciones no tenían sentido porque el audio se leía a la velocidad equivocada. Cuando un audífono Bluetooth entra en una llamada puede bajar a 16 kHz, mientras macOS seguía reportando 48 kHz. El programa de captura ahora mide cada 1,5 segundos a qué velocidad llega realmente el audio y reconstruye la captura si se desvía más de un 15%.
 
 ### ¿Demasiados hablantes?
 
@@ -249,27 +487,6 @@ Una reunión temprana de 21 minutos salió con más de 49 hablantes, y parecía 
 
 Además, cada par de hablantes distintos tuvo menos de 0,62 de similitud, mientras que una división real de una misma persona da entre 0,83 y 0,92, así que los dos casos no se cruzan. Las reuniones con números enormes se habían transcrito con una versión anterior. La solución fue volver a transcribirlas, no cambiar los umbrales.
 
-### Revisar los nombres contra las voces
-
-Cuando la aplicación recuerda a las personas por su voz, un nombre equivocado puede propagarse. La pantalla de hablantes ahora revisa los nombres con dos reglas: si dos hablantes con el mismo nombre se parecen menos de un 50%, probablemente son dos personas, y si dos voces guardadas se parecen un 60% o más pero nunca coincidieron en una reunión, puede que sean una sola. Al corregir un nombre, la voz guardada se reconstruye con los hablantes que quedan bajo ese nombre.
-
-<RangeChart
-  title="Similitud de voz: dónde cae cada caso"
-  subtitle="Similitud entre dos embeddings de voz, de 0 (sin relación) a 1 (idénticos)."
-  headers={["Caso o regla", "Similitud"]}
-  min={0}
-  max={1}
-  ticks={[0, 0.25, 0.5, 0.75, 1]}
-  bands={[
-    { from: 0, to: 0.62, label: "Dos personas distintas (medido)" },
-    { from: 0.83, to: 0.92, label: "Una persona dividida en dos (medido)" },
-  ]}
-  markers={[
-    { at: 0.5, label: "Regla de mismo nombre" },
-    { at: 0.6, label: "Regla de voces parecidas" },
-  ]}
-/>
-
 ### Un micrófono en silencio en Teams
 
 Cuatro grabaciones salieron con la pista del micrófono llena de ceros durante toda la llamada, mientras el audio de la llamada estaba bien. El micrófono era un audífono Bluetooth, y el mismo programa lo grababa sin problema fuera de una llamada; la causa probable es que silenciarse en Teams se transmite al audífono. Murmur nunca se silencia por su cuenta, así que hice que registre los tramos de silencio digital junto con el dispositivo, para detectarlo fácil la próxima vez.
@@ -277,6 +494,10 @@ Cuatro grabaciones salieron con la pista del micrófono llena de ceros durante t
 ### Un micrófono que no arrancaba
 
 El registro de problemas mostró que el micrófono falló al arrancar más de cien veces en un día, siempre después de que el audífono se reconectaba. El motor de audio se quedaba colgado unos 10 segundos y luego fallaba, y Murmur lo reiniciaba en el mismo dispositivo una y otra vez. Ahora, si dos intentos seguidos no entregan audio, Murmur cambia al micrófono integrado del Mac, sigue grabando y te avisa en la pantalla en vivo.
+
+### Un cierre inesperado cada vez que se cerraba
+
+macOS avisaba que Murmur se había cerrado inesperadamente en cada salida, incluso en el reinicio después de una actualización. El código de GPU de Whisper aborta el proceso si todavía hay un modelo cargado cuando termina, y Murmur mantenía sus modelos cargados todo el tiempo. Ahora se cargan al empezar una grabación y se liberan cuando se guarda, lo que además devuelve cerca de 1 GB de memoria mientras la aplicación no graba.
 
 ### Dos reuniones a la vez
 
@@ -286,7 +507,39 @@ Empezar una reunión mientras la anterior todavía se guardaba podía mezclarlas
 
 Depurando, descubrí que el tracing de la aplicación no tenía ningún suscriptor, así que todas las advertencias se perdían. Ahora las advertencias, los errores y los panics van a un archivo en `~/Library/Logs` que rota cada 1 MB.
 
-## Versiones
+## Pruebas
+
+| Qué            | Cómo                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| Crates de Rust | `cargo test` sobre audio, filtros de transcripción, prompts y almacenamiento, sin Tauri               |
+| Grabadora      | Programas de captura falsos que se cuelgan, fallan o envían silencio                                  |
+| Interfaz       | Vitest sobre la lógica: tareas, citas, momentos, actualizaciones                                      |
+| Pantallas      | Un modo de vista previa que muestra la interfaz en un navegador con datos de ejemplo, revisado a mano |
+| Flujo real     | Una prueba más lenta con modelos reales y voces del comando `say` de macOS, que se ejecuta a mano     |
+
+<BarChart
+  title="Pruebas automatizadas por parte"
+  subtitle="180 en total. Dos necesitan modelos o una descarga, así que no corren en CI."
+  source="Repositorio de Murmur, 21 de diciembre de 2026"
+  headers={["Parte", "Pruebas"]}
+  rows={[
+    { label: "Interfaz", value: 61 },
+    { label: "murmur-store", value: 37 },
+    { label: "murmur-stt", value: 29 },
+    { label: "murmur-audio", value: 26 },
+    { label: "src-tauri", value: 13 },
+    { label: "murmur-llm", value: 10 },
+    { label: "murmur-core", value: 4 },
+  ]}
+/>
+
+CI las ejecuta en macOS en cada pull request, junto con la revisión de tipos, los linters y la compilación del programa en Swift. No hay pruebas automatizadas de las ventanas nativas; esas las reviso en la aplicación en marcha.
+
+## Qué funciona y qué sigue
+
+Murmur cubre el ciclo completo: detectar una llamada, grabarla, escribir las notas y darles seguimiento en la siguiente reunión. Se distribuye como un `.dmg` para Macs con Apple silicon y macOS 14.4 o posterior, y descarga sus modelos de voz en el primer uso. Un workflow de GitHub Actions construye cada versión, y desde la 0.3.0 la aplicación se actualiza sola con actualizaciones firmadas. Todavía no está notarizada por Apple, así que el primer inicio hay que permitirlo a mano.
+
+El cambio automático de micrófono de la 0.5.0 está cubierto por pruebas con fallos simulados, pero todavía no lo he confirmado con el audífono que causó el problema.
 
 <Timeline
   title="Historial de versiones"
@@ -325,11 +578,9 @@ Depurando, descubrí que el tracing de la aplicación no tenía ningún suscript
   ]}
 />
 
-Murmur se distribuye como un `.dmg` para Macs con Apple silicon y macOS 14.4 o posterior. En el primer uso descarga sus modelos de voz y pide acceso al micrófono y al audio del sistema. Las versiones se construyen con un workflow de GitHub Actions a partir de una etiqueta de versión, y desde la versión 0.3.0 la aplicación se actualiza sola con actualizaciones firmadas. Todavía no está notarizada por Apple.
-
 El código es de fuente disponible bajo la licencia PolyForm Shield.
 
-## Próximos pasos
+Lo que sigue en la lista:
 
 - [ ] Una barra de control flotante durante las llamadas, para silenciar, pausar, detener, marcar un momento o agregar una nota sin cambiar de aplicación
 - [ ] Adjuntar una agenda o notas antes de una reunión, y plantillas de notas

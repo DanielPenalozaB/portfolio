@@ -1,6 +1,6 @@
 ---
 title: "Murmur"
-description: "A local-first meeting recorder for macOS. It transcribes calls on-device with Whisper, recognizes speakers by voice, and writes notes, decisions and action items as Markdown, using a local LLM or your own API key."
+description: "A local-first meeting recorder for macOS. It transcribes calls on-device, recognizes speakers by voice, follows up on open items from earlier meetings, and writes notes as Markdown with a local LLM or your own API key."
 image: "/images/projects/murmur/front.png"
 tags: ["Rust", "Tauri", "Whisper", "macOS"]
 order: 1
@@ -16,6 +16,8 @@ import BarChart from "../../../components/viz/BarChart.astro";
 import Timeline from "../../../components/viz/Timeline.astro";
 import Dumbbell from "../../../components/viz/Dumbbell.astro";
 import RangeChart from "../../../components/viz/RangeChart.astro";
+import ChipGroups from "../../../components/viz/ChipGroups.astro";
+import Clip from "../../../components/viz/Clip.astro";
 import liveLight from "../../../assets/images/projects/murmur/live-light.png";
 import liveDark from "../../../assets/images/projects/murmur/live-dark.png";
 import notesLight from "../../../assets/images/projects/murmur/notes-light.png";
@@ -26,12 +28,22 @@ import speakersLight from "../../../assets/images/projects/murmur/speakers-light
 import speakersDark from "../../../assets/images/projects/murmur/speakers-dark.png";
 import libraryLight from "../../../assets/images/projects/murmur/library-light.png";
 import libraryDark from "../../../assets/images/projects/murmur/library-dark.png";
+import cardsLight from "../../../assets/images/projects/murmur/cards-light.png";
+import cardsDark from "../../../assets/images/projects/murmur/cards-dark.png";
+import followupsLight from "../../../assets/images/projects/murmur/followups-light.png";
+import followupsDark from "../../../assets/images/projects/murmur/followups-dark.png";
+import reviewLight from "../../../assets/images/projects/murmur/review-light.png";
+import reviewDark from "../../../assets/images/projects/murmur/review-dark.png";
+import liveClip from "../../../assets/images/projects/murmur/live-clip.webm";
+import liveClipPoster from "../../../assets/images/projects/murmur/live-clip.png";
+import followupClip from "../../../assets/images/projects/murmur/followup-clip.webm";
+import followupClipPoster from "../../../assets/images/projects/murmur/followup-clip.png";
 
 ## Overview
 
-Murmur records and transcribes meetings on Teams, Google Meet, Slack and Zoom, entirely on your Mac. Transcription runs on-device with Whisper. Summaries and live questions use a local Qwen model through Ollama by default, or your own Claude or Gemini key if you choose that for a session. Audio never leaves the machine.
+Murmur records and transcribes meetings on Teams, Google Meet, Slack and Zoom, entirely on your Mac. Transcription runs on-device with Whisper. Notes and live questions use a local Qwen model through Ollama by default, or your own Claude or Gemini key if you choose it. Audio never leaves the machine.
 
-The point is to get meeting notes without uploading calls to anyone's server. It's a released app that updates itself.
+It's a released app that updates itself. The latest version, 0.5.0, came out on December 13, 2026. It follows up on open items from earlier meetings and keeps recording when a headset's microphone stops working.
 
 <StatGrid
   stats={[
@@ -50,16 +62,11 @@ The point is to get meeting notes without uploading calls to anyone's server. It
   ]}
 />
 
-## What it does
+## What I wanted from it
 
-- Shows a live transcript of your microphone and the call, including meetings that switch languages, and answers questions about the meeting while it's happening.
-- Writes notes when the meeting ends: a summary, decisions, action items and open questions, each linked to the moment it was said, plus the recording so you can replay any moment. Every session is a Markdown file in a folder you choose, ready for Obsidian or any editor.
-- Shows a small card and a notification when someone mentions your name or asks you something. ⌃⌥M marks a moment and ⌃⌥N adds a quick note without leaving the call.
-- Collects action items from every meeting in one list, with yours first and overdue ones flagged. Ticking one off also ticks it in that meeting's notes. It knows the names people call you, so your tasks show up as yours even when someone says a nickname.
-- Offers the open items from earlier meetings in the same notebook when you start a new one. The ones you pick get a Follow-ups section in the new notes.
-- Recognizes speakers by voice. Name someone once and Murmur suggests their name in later meetings, and it flags names that don't match a voice.
-- Notices when Teams, Slack, Zoom or a browser call starts using the microphone and offers to record. Nothing is recorded until you say so.
-- Searches across every meeting, organized into notebooks.
+I wanted meeting notes without uploading calls to anyone's server and without a bot joining the call. The notes also had to be mine: plain Markdown files in a folder I choose, readable in Obsidian or any editor, with every point linked to the moment it was said so I can check it.
+
+The interface follows a Google Stitch design project.
 
 <Gallery
   title="The app"
@@ -100,7 +107,39 @@ The point is to get meeting notes without uploading calls to anyone's server. It
   ]}
 />
 
-## How it works
+## Stack
+
+| Concern           | Choice                                                                    |
+| ----------------- | ------------------------------------------------------------------------- |
+| App shell         | Tauri 2                                                                   |
+| Interface         | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, Zustand      |
+| Audio capture     | Swift helper with AVAudioEngine and Core Audio process taps (macOS 14.4+) |
+| Voice detection   | `earshot`, in pure Rust                                                   |
+| Transcription     | `whisper-rs` (whisper.cpp on Metal), large-v3-turbo                       |
+| Speaker detection | `sherpa-onnx` with pyannote segmentation and NeMo TitaNet embeddings      |
+| LLMs              | Ollama, Anthropic and Gemini, streamed over SSE with `reqwest`            |
+| Storage           | Markdown files plus a SQLite index with full-text search (FTS5)           |
+| Secrets           | macOS Keychain; API keys never reach the webview                          |
+
+<BarChart
+  title="Languages in the repository"
+  subtitle="Share of the code by bytes, as GitHub measures it."
+  source="GitHub language statistics for DanielPenalozaB/murmur, December 21, 2026"
+  headers={["Language", "Share"]}
+  max={100}
+  highlight={["Rust"]}
+  rows={[
+    { label: "Rust", value: 53.7, display: "53.7%" },
+    { label: "TypeScript", value: 42.0, display: "42.0%" },
+    { label: "Swift", value: 3.3, display: "3.3%" },
+    { label: "CSS", value: 0.6, display: "0.6%" },
+    { label: "Shell", value: 0.4, display: "0.4%" },
+  ]}
+/>
+
+## Architecture
+
+The interface is a web app inside a Tauri window, and everything heavy happens in Rust. Audio capture is the exception: a small Swift program calls Apple's audio APIs directly and sends plain audio to Rust, one process for the microphone and one for the call.
 
 <Flow
   title="From the call to your notes"
@@ -133,11 +172,11 @@ The point is to get meeting notes without uploading calls to anyone's server. It
   ]}
 />
 
-Speaker identity works in two layers. During the call, the channel decides it: your microphone is "Me" and system audio is "Them". After the call, speaker embeddings split "Them" into individual voices that you can name, and Murmur remembers each voice for later meetings.
+The Rust code is split into crates that don't know about Tauri, so audio, transcription and prompts can be tested on their own.
 
 <Layers
   title="How the code is split"
-  subtitle="The crates only depend on the core types, so audio, transcription and prompts can be tested with cargo test, without Tauri."
+  subtitle="No crate depends on Tauri, so audio, transcription and prompts can be tested with cargo test alone."
   layers={[
     {
       label: "Interface",
@@ -169,14 +208,17 @@ Speaker identity works in two layers. During the call, the channel decides it: y
       label: "Crates",
       nodes: [
         { title: "murmur-audio", text: "Capture, resampling, voice detection" },
-        { title: "murmur-stt", text: "Whisper and speaker separation" },
+        {
+          title: "murmur-stt",
+          text: "Whisper and speaker separation. Also uses murmur-audio.",
+        },
         { title: "murmur-llm", text: "Providers, prompts, streaming" },
         {
           title: "murmur-store",
           text: "Markdown export, SQLite index with full-text search",
         },
       ],
-      link: "All depend only on",
+      link: "All depend on",
     },
     {
       label: "Core",
@@ -191,35 +233,231 @@ Speaker identity works in two layers. During the call, the channel decides it: y
   ]}
 />
 
-| Concern           | Choice                                                                    |
-| ----------------- | ------------------------------------------------------------------------- |
-| App shell         | Tauri 2                                                                   |
-| Interface         | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, Zustand      |
-| Audio capture     | Swift helper with AVAudioEngine and Core Audio process taps (macOS 14.4+) |
-| Voice detection   | `earshot`, in pure Rust                                                   |
-| Transcription     | `whisper-rs` (whisper.cpp on Metal), large-v3-turbo                       |
-| Speaker detection | `sherpa-onnx` with pyannote segmentation and NeMo TitaNet embeddings      |
-| LLMs              | Ollama, Anthropic and Gemini, streamed over SSE with `reqwest`            |
-| Storage           | Markdown files plus a SQLite index with full-text search (FTS5)           |
-| Secrets           | macOS Keychain; API keys never reach the webview                          |
+## Data model
 
-<BarChart
-  title="Languages in the repository"
-  subtitle="Share of the code by bytes, as GitHub measures it."
-  source="GitHub language statistics for DanielPenalozaB/murmur, December 18, 2026"
-  headers={["Language", "Share"]}
-  max={100}
-  highlight={["Rust"]}
-  rows={[
-    { label: "Rust", value: 53.7, display: "53.7%" },
-    { label: "TypeScript", value: 42.0, display: "42.0%" },
-    { label: "Swift", value: 3.3, display: "3.3%" },
-    { label: "CSS", value: 0.6, display: "0.6%" },
-    { label: "Shell", value: 0.4, display: "0.4%" },
+Files come first and the database is an index. A few decisions shape it:
+
+- Each session is a Markdown or plain-text file, and notebooks are real folders on disk. If you move or rename a file in Finder, Murmur finds it again.
+- Notes sit between two hidden markers in the file, so regenerating them never touches the transcript or anything you wrote elsewhere in it.
+- Action items are the `- [ ]` lines in the notes. Ticking one in the app rewrites that line in the file, so there's no second list to keep in sync.
+- SQLite keeps the metadata, the transcript lines and the voices. Search uses FTS5 and ignores accents.
+- API keys live in the macOS Keychain and never reach the web interface.
+
+<ChipGroups
+  title="The SQLite index"
+  subtitle="Five tables and one full-text search index."
+  source="crates/murmur-store/src/index.rs in the Murmur repository, December 2026"
+  code
+  groups={[
+    { name: "Meetings", items: ["sessions", "segments", "segments_fts"] },
+    {
+      name: "Speakers",
+      items: ["session_speakers", "voices", "review_dismissed"],
+    },
+  ]}
+/>
+
+This is what a session file looks like, shortened and with invented data:
+
+```md
+---
+title: "Sprint Release Review"
+date: 2026-12-21T10:30:00-05:00
+duration: "48:00"
+folder: "Work"
+session: 2026-12-21_10-30-00
+---
+
+# Sprint Release Review
+
+<!-- murmur:notes -->
+
+## Decisions
+
+- Launch on Friday morning, pending the security sign-off [00:34]
+
+## Action items
+
+- [ ] Me: update the release notes and send them to the product team [00:43]
+
+<!-- /murmur:notes -->
+
+## Transcript
+
+**Me** · 00:43  
+Sounds good. I'll update the release notes and send them to the product team.
+```
+
+## During the call
+
+The live screen shows the transcript as people speak. A small, fast model writes a draft of the sentence in progress, and the larger one replaces it when the speaker pauses. You can ask questions about the meeting while it's happening, and each answer cites the moments it relies on.
+
+<Clip
+  title="A live meeting, and a question about it"
+  subtitle="Recorded in the app's preview mode. The conversation and the answer are sample data."
+  src={liveClip}
+  poster={liveClipPoster}
+  label="Screen recording: new lines appear in the live transcript, one of them is tagged You were asked, then someone asks When is the launch? and clicks a timestamp in the answer to jump to that moment"
+/>
+
+Most of the time the call is in front, not Murmur, so it uses small cards that stay on top of other apps. One offers to record when Teams, Slack, Zoom or a browser starts using the microphone; nothing is recorded until you say yes. Another appears when someone says your name. ⌃⌥M marks a moment and ⌃⌥N opens a one-line note, and both are also in the menu bar while recording.
+
+<Gallery
+  columns={1}
+  title="The cards over other apps"
+  shots={[
+    {
+      src: cardsLight,
+      dark: cardsDark,
+      alt: "Four small cards: an offer to record a Microsoft Teams meeting, a question addressed to the user, a marked moment and a quick note being typed",
+      caption:
+        "An offer to record, a mention, a marked moment and a quick note",
+    },
+  ]}
+/>
+
+<Flow
+  title="How Murmur knows someone is talking to you"
+  subtitle="Plain rules on each finished line, with no LLM involved."
+  steps={[
+    {
+      title: "Hear a line",
+      text: "Only lines from the call count, not your own microphone.",
+    },
+    {
+      title: "Look for your name",
+      text: "Your full name, first name or any nickname you added, as whole words, ignoring accents.",
+    },
+    {
+      title: "Named or asked",
+      text: "A question mark or a phrase like “can you” or “puedes” makes it a request.",
+    },
+    {
+      title: "Tell you",
+      text: "A card and a notification if Murmur isn't in front, at most once every 20 seconds, and a line in your notes.",
+    },
+  ]}
+/>
+
+## After the call: notes and follow-ups
+
+When you stop, Murmur writes a summary, the decisions, the action items and the open questions. It builds them from the transcript and whatever you jotted down, and keeps your own notes word for word at the end. The recording stays with the notes, so any timestamp can be played back.
+
+It knows the names people call you, so a task given to you by a nickname, or by a spelling that only sounds like your name, is written as yours. The action items from every meeting are also collected in one list, with yours first and overdue ones flagged.
+
+Meetings that repeat tend to leave things open. When you start a new one, Murmur offers what's still open from earlier meetings in the same notebook, and the new notes say what became of each item.
+
+<Flow
+  title="How an open item gets followed up"
+  steps={[
+    {
+      title: "Collect",
+      text: "Unticked action items from earlier meetings in the same notebook, newest first.",
+    },
+    {
+      title: "Pick",
+      text: "The last meeting's items are already ticked. You change the selection before starting.",
+    },
+    {
+      title: "Carry",
+      text: "They start your notes for the meeting as plain bullets, so they aren't counted as tasks twice.",
+    },
+    {
+      title: "Report",
+      text: "A Follow-ups section says what was said about each one, or that it wasn't discussed.",
+    },
+  ]}
+/>
+
+<Clip
+  title="Starting a meeting with what was left open"
+  subtitle="Recorded in the app's preview mode, with sample data."
+  src={followupClip}
+  poster={followupClipPoster}
+  label="Screen recording: the New Meeting Session dialog lists six open items, a third one is ticked, and after starting the recording the three items appear in the meeting's notes"
+/>
+
+<Gallery
+  columns={1}
+  title="Choosing what to follow up on"
+  shots={[
+    {
+      src: followupsLight,
+      dark: followupsDark,
+      alt: "New Meeting Session dialog with a Follow up on list, two of six open items ticked, and the languages spoken",
+    },
+  ]}
+/>
+
+## Who said what
+
+Speaker identity works in two layers. During the call, the channel decides it: your microphone is "Me" and the call is "Them". After the call, voice embeddings split "Them" into individual voices. Name someone once and Murmur remembers the voice for later meetings.
+
+<Flow
+  title="From “Them” to a name"
+  subtitle="Runs on the Mac when the recording stops."
+  steps={[
+    {
+      title: "Split",
+      text: "sherpa-onnx groups the call's audio into voices.",
+    },
+    {
+      title: "Clean up",
+      text: "Short fragments join the voice they match, and two groups at least 70% alike become one.",
+    },
+    {
+      title: "Compare",
+      text: "Each voice is compared with the ones you've named before.",
+    },
+    {
+      title: "Name",
+      text: "At 60% or more it gets the name. Older meetings show it as a suggestion you confirm.",
+    },
+  ]}
+/>
+
+Once voices are remembered, a wrong name can spread. The Speakers screen checks names against voices: speakers who share a name but sound less than 50% alike are probably two people, and two saved voices at least 60% alike that never appeared in the same meeting may be one. Correcting a name rebuilds the saved voice from the speakers still under it.
+
+<RangeChart
+  title="Voice similarity: where the cases fall"
+  subtitle="Similarity between two voice embeddings, from 0 (unrelated) to 1 (identical)."
+  headers={["Case or check", "Similarity"]}
+  min={0}
+  max={1}
+  ticks={[0, 0.25, 0.5, 0.75, 1]}
+  bands={[
+    { from: 0, to: 0.62, label: "Two different people (measured)" },
+    { from: 0.83, to: 0.92, label: "One person split in two (measured)" },
+  ]}
+  markers={[
+    { at: 0.5, label: "Same-name check" },
+    { at: 0.6, label: "Look-alike check" },
+  ]}
+/>
+
+<Gallery
+  columns={1}
+  title="Names that need a second look"
+  shots={[
+    {
+      src: reviewLight,
+      dark: reviewDark,
+      alt: "Speaker Directory with a Needs review section: two different voices named David Kim, and a speaker who may not be Ana Torres",
+      caption:
+        "Each finding says why it's there, and can be corrected or dismissed",
+    },
   ]}
 />
 
 ## Problems I had to solve
+
+### Whisper translated half the conversation
+
+My meetings mix English and Spanish. Whisper decodes each chunk of audio in one language and translates anything said in another, so a Spanish sentence after an English one came out in English. Giving it a bilingual prompt or shorter chunks didn't help. Now a small model identifies the language in several parts of each chunk. If they disagree, Murmur cuts the audio at the quietest point near the switch and transcribes each side in its own language. It costs about 150 ms per chunk, and about a second more when there is a switch.
+
+### Call audio three times too fast
+
+Some transcripts were nonsense because the audio was being read at the wrong speed. When a Bluetooth headset joins a call it can drop to 16 kHz, while macOS kept reporting 48 kHz. The capture helper now measures how fast audio really arrives every 1.5 seconds and rebuilds the capture if it's off by more than 15%.
 
 ### Too many speakers, or not?
 
@@ -242,27 +480,6 @@ An early 21-minute meeting came out with more than 49 speakers, which looked lik
 
 Every pair of different speakers also scored below 0.62 similarity, while a real split of one person scores between 0.83 and 0.92, so the two cases don't overlap. The meetings with huge speaker counts had been transcribed by an older version. The fix was to re-transcribe them, not to change the thresholds.
 
-### Checking names against voices
-
-Once speakers are remembered by voice, a wrong name can spread. The Speakers screen now reviews names with two checks: speakers who share a name but sound less than 50% alike are probably two people, and two saved voices that sound at least 60% alike but never appeared in the same meeting may be one. Correcting a name rebuilds the saved voice from the speakers still under it.
-
-<RangeChart
-  title="Voice similarity: where the cases fall"
-  subtitle="Similarity between two voice embeddings, from 0 (unrelated) to 1 (identical)."
-  headers={["Case or check", "Similarity"]}
-  min={0}
-  max={1}
-  ticks={[0, 0.25, 0.5, 0.75, 1]}
-  bands={[
-    { from: 0, to: 0.62, label: "Two different people (measured)" },
-    { from: 0.83, to: 0.92, label: "One person split in two (measured)" },
-  ]}
-  markers={[
-    { at: 0.5, label: "Same-name check" },
-    { at: 0.6, label: "Look-alike check" },
-  ]}
-/>
-
 ### A silent microphone in Teams
 
 Four recordings came back with a microphone track of pure zeros for the whole call, while the call audio was fine. The microphone was a Bluetooth headset, and the same helper recorded it fine outside a call; the likely cause is that muting in Teams carries over to the headset. Murmur never mutes on its own, so I made it log stretches of digital silence along with the device, which makes this easy to spot next time.
@@ -270,6 +487,10 @@ Four recordings came back with a microphone track of pure zeros for the whole ca
 ### A microphone that wouldn't start
 
 The problem log showed the microphone failing to start more than a hundred times in one day, always after the headset reconnected. The audio engine would hang for about 10 seconds and then fail, and Murmur restarted it on the same device, over and over. Now, if two attempts in a row deliver no audio, Murmur switches to the Mac's built-in microphone, keeps recording, and tells you on the live screen.
+
+### A crash every time it quit
+
+macOS said Murmur had quit unexpectedly on every exit, including the restart after an update. Whisper's GPU code aborts the process if a model is still loaded when it ends, and Murmur kept its models loaded all the time. They now load when a recording starts and are freed when it's saved, which also gives back about 1 GB of memory while the app is idle.
 
 ### Two meetings at once
 
@@ -279,7 +500,39 @@ Starting a meeting while the previous one was still saving could mix them up: th
 
 While debugging, I found that the app's tracing had no subscriber, so every warning was silently dropped. Warnings, errors and panics now go to a log file in `~/Library/Logs` with 1 MB rotation.
 
-## Releases
+## Testing
+
+| What          | How                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------- |
+| Rust crates   | `cargo test` on audio, transcription filters, prompts and storage, without Tauri      |
+| Recorder      | Fake capture helpers that stall, fail or send silence                                 |
+| Interface     | Vitest on the logic: action items, citations, moments, updates                        |
+| Screens       | A preview mode that shows the interface in a browser with sample data, checked by eye |
+| Real pipeline | A slower test with real models and voices from macOS `say`, run by hand               |
+
+<BarChart
+  title="Automated tests by part"
+  subtitle="180 in total. Two of them need models or a download, so they don't run in CI."
+  source="Murmur repository, December 21, 2026"
+  headers={["Part", "Tests"]}
+  rows={[
+    { label: "Interface", value: 61 },
+    { label: "murmur-store", value: 37 },
+    { label: "murmur-stt", value: 29 },
+    { label: "murmur-audio", value: 26 },
+    { label: "src-tauri", value: 13 },
+    { label: "murmur-llm", value: 10 },
+    { label: "murmur-core", value: 4 },
+  ]}
+/>
+
+CI runs them on macOS for every pull request, along with the type check, the linters and a build of the Swift helper. There are no automated tests of the native windows; those I check in the running app.
+
+## What works and what's next
+
+Murmur covers the whole loop: noticing a call, recording it, writing the notes and following up in the next meeting. It ships as a `.dmg` for Apple silicon Macs on macOS 14.4 or later, and downloads its speech models on first run. A GitHub Actions workflow builds each release, and since version 0.3.0 the app updates itself with signed updates. It isn't notarized by Apple yet, so the first launch has to be allowed by hand.
+
+The microphone fallback in 0.5.0 is covered by tests with simulated failures, but I haven't confirmed it yet with the headset that caused the problem.
 
 <Timeline
   title="Release history"
@@ -318,11 +571,9 @@ While debugging, I found that the app's tracing had no subscriber, so every warn
   ]}
 />
 
-Murmur ships as a `.dmg` for Apple silicon Macs on macOS 14.4 or later. On first run it downloads its speech models and asks for microphone and system audio access. Releases are built by a GitHub Actions workflow from a version tag, and since version 0.3.0 the app updates itself with signed updates. It isn't notarized by Apple yet.
-
 The code is source-available under the PolyForm Shield license.
 
-## What's next
+Next on the list:
 
 - [ ] A floating control bar during calls, to mute, pause, stop, mark a moment or add a note without switching apps
 - [ ] Attaching an agenda or notes before a meeting, and note templates
