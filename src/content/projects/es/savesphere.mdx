@@ -1,8 +1,8 @@
 ---
 title: "SaveSphere"
-description: "Una aplicación de finanzas personales en desarrollo activo: un libro contable de doble entrada para gastos, ingresos, metas de ahorro y suscripciones, con insights de IA opcionales en los que cada usuario usa su propia clave."
+description: "La aplicación con la que manejo mis finanzas: un libro contable de doble entrada con presupuestos, metas de ahorro, un plan de deudas y una proyección a 60 días que responde «¿Me alcanza?» antes de comprar."
 image: "/images/projects/savesphere/front.png"
-tags: ["SvelteKit", "NestJS", "PostgreSQL", "IA"]
+tags: ["SvelteKit", "NestJS", "PostgreSQL", "PWA"]
 order: 4
 url: "/es/projects/savesphere"
 repo: "https://github.com/DanielPenalozaB/savesphere"
@@ -14,10 +14,22 @@ import ChipGroups from "../../../components/viz/ChipGroups.astro";
 import Flow from "../../../components/viz/Flow.astro";
 import BarChart from "../../../components/viz/BarChart.astro";
 import Timeline from "../../../components/viz/Timeline.astro";
+import Gallery from "../../../components/viz/Gallery.astro";
+import Clip from "../../../components/viz/Clip.astro";
+import panel from "../../../assets/images/projects/savesphere/panel-es.png";
+import budgets from "../../../assets/images/projects/savesphere/budgets-es.png";
+import month from "../../../assets/images/projects/savesphere/month-es.png";
+import debts from "../../../assets/images/projects/savesphere/debts-es.png";
+import goals from "../../../assets/images/projects/savesphere/goals-es.png";
+import projection from "../../../assets/images/projects/savesphere/projection-es.png";
+import calendar from "../../../assets/images/projects/savesphere/calendar-es.png";
+import phones from "../../../assets/images/projects/savesphere/phones-es.png";
+import affordPoster from "../../../assets/images/projects/savesphere/afford-es.png";
+import affordClip from "../../../assets/images/projects/savesphere/afford-es.webm";
 
 ## Resumen
 
-SaveSphere es una aplicación de finanzas personales para registrar gastos, ingresos, ahorros y suscripciones, y para planear compras. Se instala como PWA y funciona en español e inglés. La IA es opcional: cada usuario puede conectar su propia clave de Anthropic, OpenAI o Google, y la aplicación funciona igual sin ella.
+SaveSphere es una aplicación de finanzas personales para registrar gastos, ingresos, ahorros y suscripciones, y para planear compras. Se instala como PWA y funciona en español e inglés. La IA es opcional: cada usuario puede conectar su propia clave de Anthropic, OpenAI o Google, y todo lo que muestra esta página funciona sin ella.
 
 Está en desarrollo activo. La reinicié desde cero como monorepo el 20 de octubre de 2026. Desde entonces pasó del libro contable a presupuestos, metas de ahorro, pagos recurrentes, una proyección de flujo de caja a 60 días, un simulador de "¿Me alcanza?", desprendibles de nómina y un plan de deudas.
 
@@ -30,7 +42,7 @@ Está en desarrollo activo. La reinicié desde cero como monorepo el 20 de octub
     },
     { value: "2 + 3", label: "Aplicaciones y paquetes compartidos" },
     {
-      value: "69",
+      value: "74",
       label: "Archivos de prueba",
       note: "Cuatro niveles, de unitarias a punta a punta",
     },
@@ -45,6 +57,53 @@ Está en desarrollo activo. La reinicié desde cero como monorepo el 20 de octub
 ## Lo que quería de ella
 
 Quería una herramienta donde registrar un movimiento tome segundos, el dinero nunca se redondee por errores de punto flotante y nada dependa de enviar mis datos a un proveedor de IA. La interfaz sigue un proyecto de diseño de Google Stitch ("Expense and Budget Tracker").
+
+<Gallery
+  title="La aplicación"
+  subtitle="Capturas de la aplicación con datos inventados, en pesos colombianos."
+  shots={[
+    {
+      src: panel,
+      alt: "Panel de inicio con el saldo disponible, los ingresos y gastos del mes, los próximos pagos, las cuentas y las metas",
+      caption: "Panel: el mes hasta hoy, lo que viene, las cuentas y las metas",
+      wide: true,
+    },
+    {
+      src: budgets,
+      alt: "Pantalla de presupuestos con un sobre por categoría y cuánto se ha gastado de cada uno",
+      caption: "Presupuestos en sobres 50/30/20",
+    },
+    {
+      src: month,
+      alt: "Distribución del mes: una barra divide el ingreso en gastos fijos, pagos de tarjetas y créditos, presupuesto y dinero sin asignar",
+      caption: "A dónde va el ingreso del próximo mes",
+    },
+    {
+      src: debts,
+      alt: "Pantalla de deudas con el total, el avance, la fecha para quedar libre de deudas y el orden del plan",
+      caption: "Deudas, con el avance y la fecha para terminarlas",
+    },
+    {
+      src: goals,
+      alt: "Pantalla de metas de ahorro con tres metas, su avance y el patrimonio",
+      caption: "Metas de ahorro y patrimonio",
+    },
+  ]}
+/>
+
+El diseño parte del celular, así un movimiento se puede registrar en el momento. En esa pantalla, el menú lateral pasa a ser una barra inferior con el botón de registrar en el centro.
+
+<Gallery
+  title="En el celular"
+  columns={1}
+  shots={[
+    {
+      src: phones,
+      alt: "Tres celulares con las pantallas de panel, planificación y deudas",
+      caption: "Panel, planificación y deudas en tamaño de celular",
+    },
+  ]}
+/>
 
 ## Stack
 
@@ -247,9 +306,9 @@ El saldo de cada cuenta es la suma de sus asientos, así una transferencia nunca
 
 ## Planear antes de gastar
 
-Casi todo el trabajo de noviembre fue para responder una pregunta antes de que se mueva el dinero: ¿esto me va a dejar corto? Los movimientos recurrentes, como el salario, el arriendo, las tarjetas y las suscripciones, se guardan como reglas, y la aplicación registra cada uno en su fecha o te deja registrarlo antes. Con esas reglas y los saldos actuales, `packages/core` proyecta cada cuenta día por día durante los próximos 60 días.
+Casi todo el trabajo de noviembre fue para responder una pregunta antes de que se mueva el dinero: ¿esto me va a dejar corto? Los movimientos recurrentes, como el salario, el arriendo, las tarjetas y las suscripciones, se guardan como reglas, y la aplicación registra cada uno en su fecha o te deja registrarlo antes. Con esas reglas y los saldos actuales, `packages/core` proyecta el dinero disponible día por día durante los próximos 60 días.
 
-La proyección mantiene un colchón, por defecto el 10% de los gastos fijos del mes, y avisa cuando un saldo bajaría de ahí o quedaría en sobregiro. Los pagos de las tarjetas de crédito aparecen en sus fechas límite, y la página de planeación desglosa cada mes en ingresos, gastos fijos y lo que queda.
+La proyección mantiene un colchón, por defecto el 10% de los gastos fijos del mes, y muestra el punto más bajo del camino. Un interruptor agrega los pagos de tarjetas y créditos en sus fechas límite y el gasto diario del presupuesto. La página de planeación también desglosa cada mes en ingresos, gastos fijos y lo que queda.
 
 <Flow
   title="Cómo decide «¿Me alcanza?»"
@@ -265,7 +324,7 @@ La proyección mantiene un colchón, por defecto el 10% de los gastos fijos del 
     },
     {
       title: "Revisar el colchón",
-      text: "Desde el primer pago, todos los saldos tienen que quedar por encima del colchón.",
+      text: "Desde el primer pago, el dinero disponible tiene que quedar por encima del colchón.",
     },
     {
       title: "Veredicto",
@@ -276,18 +335,78 @@ La proyección mantiene un colchón, por defecto el 10% de los gastos fijos del 
 
 Cuando la respuesta es "espera", el simulador sugiere el primer día que funciona y el menor número de cuotas que alcanzaría hoy. La gráfica dibuja la proyección con la compra como una línea punteada, y la tarjeta del presupuesto muestra cuánto del sobre de esa categoría usaría.
 
+<Clip
+  title="Probar una compra antes de hacerla"
+  subtitle="Un portátil comprado hoy rompería el colchón. Después del pago del 1 de enero, sí alcanza."
+  src={affordClip}
+  poster={affordPoster}
+  label="Grabación de pantalla: se escribe un portátil de 3.200.000 pesos en «¿Me alcanza?», que responde «Mejor espera», y luego aparece la gráfica con la compra como una línea punteada"
+/>
+
+<Gallery
+  columns={1}
+  title="La proyección con la compra incluida"
+  subtitle="La línea roja punteada son los mismos 60 días con el portátil. Empieza por debajo del colchón y se recupera el día de pago."
+  shots={[
+    {
+      src: projection,
+      alt: "Gráfica de los próximos 60 días: el saldo proyectado, una línea punteada con la compra y el colchón como línea horizontal",
+    },
+  ]}
+/>
+
 Alrededor de la proyección hay herramientas más pequeñas que salieron de usar la aplicación con números reales:
 
 - **Presupuestos** con sobres 50/30/20, y mover dinero entre sobres con un historial de cada movimiento.
 - **Metas de ahorro** que pueden guardar dinero real en una cuenta o solo apartarlo.
 - **Desprendibles de nómina** que separan un pago de salario en devengados y deducciones, y revisan que cuadren con lo que llegó.
 - **Detalle de gastos**, para dividir una factura del supermercado en productos con cantidades y precios unitarios.
-- **Un plan de deudas** con un orden de pago, el avance de cada deuda y un calendario de los próximos pagos.
 - **Condiciones de las cuentas**: intereses de la tarjeta, cuotas de manejo, seguros y el 4×1000, para ver los costos antes de que los cobren.
+
+## Salir de deudas
+
+El plan de deudas usa la misma simulación día por día, esta vez a varios años. Suma los intereses de cada deuda, paga los mínimos en sus fechas y calcula cuánto dinero extra se puede abonar sin tocar el colchón. El usuario elige el orden, y el plan muestra cuándo termina cada deuda y cuántos intereses faltan por pagar.
+
+<Flow
+  title="Cómo reparte el dinero el plan"
+  subtitle="Se repite cada día hasta pagar la última deuda."
+  steps={[
+    {
+      title: "Pagar los mínimos",
+      text: "Cada deuda recibe su mínimo en su fecha, después de sumarle un mes de intereses.",
+    },
+    {
+      title: "Esperar un ingreso",
+      text: "Los abonos extra se hacen hoy o los días en que entra dinero.",
+    },
+    {
+      title: "Mirar 62 días adelante",
+      text: "Lo que quede por encima del colchón en el punto más bajo se puede usar.",
+    },
+    {
+      title: "Abonar en orden",
+      text: "Va a la primera deuda que permita abonos y luego a la siguiente.",
+    },
+  ]}
+/>
+
+<Gallery
+  columns={1}
+  title="El calendario de pagos"
+  subtitle="Cada número es el lugar de la deuda en el plan. El naranja marca los abonos extra y el oscuro, los mínimos."
+  shots={[
+    {
+      src: calendar,
+      alt: "Calendario de enero de 2027 con dos abonos extra el día 1 y un pago mínimo el día 8, y la lista por día a la derecha",
+    },
+  ]}
+/>
+
+Los resultados son cálculos con los datos del usuario, y la pantalla aclara que no son asesoría financiera.
 
 ## IA opcional
 
-Cada usuario decide si usa IA. La API revisa, en orden, si el usuario la desactivó, si tiene una clave propia activa y si la instancia tiene una clave compartida. Si nada de eso aplica, las funciones de IA aparecen bloqueadas, con una explicación y un enlace a la configuración, en lugar de desaparecer.
+Cada usuario decide si usa IA. La API revisa, en orden, si el usuario la desactivó, si tiene una clave propia activa y si la instancia tiene una clave compartida. Si nada de eso aplica, la API rechaza la petición con un código de error propio, así la interfaz puede mostrar la función bloqueada, con el motivo y un enlace a la configuración.
 
 <Flow
   title="Cómo decide la API si hay IA disponible"
@@ -304,12 +423,26 @@ Cada usuario decide si usa IA. La API revisa, en orden, si el usuario la desacti
     },
     {
       title: "No disponible",
-      text: "La función aparece bloqueada, con el motivo y un enlace a la configuración.",
+      text: "La API responde con un código de error propio, así la interfaz puede explicar el motivo.",
     },
   ]}
 />
 
-Las claves se cifran con AES-256-GCM, se prueban con una llamada real antes de guardarlas y nunca vuelven al navegador, salvo sus últimos cuatro caracteres. El simulador de "¿Me alcanza?" y la proyección funcionan solo con reglas, y la IA solo llegará a explicar un resultado, así los números siempre salen del código. En las pruebas, un proveedor falso da respuestas fijas, así ninguna prueba llama a una API de IA real.
+Las claves se cifran con AES-256-GCM, se prueban con una llamada real antes de guardarlas y nunca vuelven al navegador, salvo sus últimos cuatro caracteres. El primer endpoint de IA convierte una frase en un movimiento; las pantallas que usan IA todavía están por hacerse. El simulador, la proyección y el plan de deudas funcionan solo con reglas, y la IA solo llegará a explicar un resultado, así los números siempre salen del código. En las pruebas, un proveedor falso da respuestas fijas, así ninguna prueba llama a una API de IA real.
+
+## Problemas que tuve que resolver
+
+### Un CI que fallaba al azar
+
+Las revisiones de la web fallaban en CI y pasaban en mi equipo, incluso con un clon limpio. Había dos causas. Turborepo corría la revisión de tipos y el build al mismo tiempo, y ambos regeneran los archivos de traducción, así que a veces la revisión los leía a medio escribir. Ahora espera a que termine el build. Además, los plugins de traducción se descargaban de un CDN en cada clon nuevo, y una descarga fallida dañaba los mensajes; en mi equipo, una caché lo ocultaba. Ahora son dependencias normales.
+
+### Un error que solo vio el build de producción
+
+Un componente importaba un valor de un módulo exclusivo del servidor. La revisión de tipos lo aceptaba y el build de producción no. Apareció porque las pruebas de punta a punta construyen las mismas imágenes Docker que se despliegan.
+
+### Un pago que la aplicación no conocía
+
+El plan de deudas solo cuenta los pagos registrados en SaveSphere. Si el mínimo de una tarjeta se pagaba desde la aplicación del banco, el plan lo seguía pidiendo. Ahora un pago se puede marcar como hecho por fuera. El plan y la proyección se saltan esa fecha, y ningún saldo cambia, porque no se registró ningún movimiento.
 
 ## Pruebas
 
@@ -322,11 +455,11 @@ Las claves se cifran con AES-256-GCM, se prueban con una llamada real antes de g
 
 <BarChart
   title="Archivos de prueba por nivel"
-  subtitle="Eran 30 el 2 de noviembre."
-  source="Repositorio de SaveSphere, diciembre de 2026"
+  subtitle="74 en total; eran 30 el 2 de noviembre."
+  source="Repositorio de SaveSphere, 21 de diciembre de 2026"
   headers={["Nivel", "Archivos de prueba"]}
   rows={[
-    { label: "Unitarias", value: 38 },
+    { label: "Unitarias", value: 43 },
     { label: "Integración de la API", value: 13 },
     { label: "De punta a punta", value: 10 },
     { label: "Componentes", value: 8 },
@@ -335,7 +468,7 @@ Las claves se cifran con AES-256-GCM, se prueban con una llamada real antes de g
 
 ## Qué funciona y qué sigue
 
-Desde el reinicio se han integrado 40 pull requests y la aplicación cubre el ciclo completo: registrar movimientos, planear y ver cuánto cuesta cada cuenta. La uso para mis propias finanzas, y de ahí salieron la mayoría de las funciones de arriba. Funciona en español e inglés, con la moneda, la región y la zona horaria de cada usuario.
+Desde el reinicio se han integrado 47 pull requests, incluidas las actualizaciones de dependencias, y la aplicación cubre el ciclo completo: registrar movimientos, planear y ver cuánto cuesta cada cuenta. La uso para mis propias finanzas, y de ahí salieron la mayoría de las funciones de arriba. Funciona en español e inglés, con la moneda, la región y la zona horaria de cada usuario.
 
 <Timeline
   title="Avance desde el reinicio"
@@ -372,9 +505,9 @@ Desde el reinicio se han integrado 40 pull requests y la aplicación cubre el ci
       text: "La proyección a 60 días, el simulador de compras, movimientos editables y desprendibles de nómina.",
     },
     {
-      date: "2 dic. 2026",
+      date: "3 dic. 2026",
       title: "Deudas",
-      text: "Un plan de pago con avance y un calendario de pagos, y mover dinero entre sobres del presupuesto.",
+      text: "Un plan de pago con avance y un calendario de pagos, el desglose de cada mes, y mover dinero entre sobres del presupuesto.",
     },
   ]}
 />

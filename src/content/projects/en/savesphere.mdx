@@ -1,8 +1,8 @@
 ---
 title: "SaveSphere"
-description: "A personal finance app in active development: a double-entry ledger for expenses, income, savings goals and subscriptions, with optional AI insights where each user brings their own key."
+description: "A personal finance app I use for my own money: a double-entry ledger with budgets, savings goals, a debt plan and a 60-day projection that answers “Can I afford it?” before you buy."
 image: "/images/projects/savesphere/front.png"
-tags: ["SvelteKit", "NestJS", "PostgreSQL", "AI"]
+tags: ["SvelteKit", "NestJS", "PostgreSQL", "PWA"]
 order: 4
 url: "/projects/savesphere"
 repo: "https://github.com/DanielPenalozaB/savesphere"
@@ -14,10 +14,22 @@ import ChipGroups from "../../../components/viz/ChipGroups.astro";
 import Flow from "../../../components/viz/Flow.astro";
 import BarChart from "../../../components/viz/BarChart.astro";
 import Timeline from "../../../components/viz/Timeline.astro";
+import Gallery from "../../../components/viz/Gallery.astro";
+import Clip from "../../../components/viz/Clip.astro";
+import panel from "../../../assets/images/projects/savesphere/panel.png";
+import budgets from "../../../assets/images/projects/savesphere/budgets.png";
+import month from "../../../assets/images/projects/savesphere/month.png";
+import debts from "../../../assets/images/projects/savesphere/debts.png";
+import goals from "../../../assets/images/projects/savesphere/goals.png";
+import projection from "../../../assets/images/projects/savesphere/projection.png";
+import calendar from "../../../assets/images/projects/savesphere/calendar.png";
+import phones from "../../../assets/images/projects/savesphere/phones.png";
+import affordPoster from "../../../assets/images/projects/savesphere/afford.png";
+import affordClip from "../../../assets/images/projects/savesphere/afford.webm";
 
 ## Overview
 
-SaveSphere is a personal finance app for tracking expenses, income, savings and subscriptions, and for planning purchases. It installs as a PWA and works in English and Spanish. AI is optional: each user can connect their own Anthropic, OpenAI or Google key, and the app still works without one.
+SaveSphere is a personal finance app for tracking expenses, income, savings and subscriptions, and for planning purchases. It installs as a PWA and works in English and Spanish. AI is optional: each user can connect their own Anthropic, OpenAI or Google key, and everything on this page works without one.
 
 It's in active development. I restarted it from scratch as a monorepo on October 20, 2026. Since then it has grown from the ledger into budgets, savings goals, recurring payments, a 60-day cash-flow projection, a "Can I afford it?" simulator, payslips and a debt plan.
 
@@ -26,7 +38,7 @@ It's in active development. I restarted it from scratch as a monorepo on October
     { value: "40", label: "Database tables", note: "Third normal form" },
     { value: "2 + 3", label: "Apps and shared packages" },
     {
-      value: "69",
+      value: "74",
       label: "Test files",
       note: "Four levels, unit to end-to-end",
     },
@@ -41,6 +53,53 @@ It's in active development. I restarted it from scratch as a monorepo on October
 ## What I wanted from it
 
 I wanted a tracker where recording a movement takes seconds, money is never rounded by floating-point math, and nothing depends on sending my data to an AI provider. The interface follows a Google Stitch design project ("Expense and Budget Tracker").
+
+<Gallery
+  title="The app"
+  subtitle="Screenshots of the app with invented data, in Colombian pesos."
+  shots={[
+    {
+      src: panel,
+      alt: "Home screen with the available balance, the month's income and expenses, upcoming payments, accounts and goals",
+      caption: "Home: the month so far, what's coming up, accounts and goals",
+      wide: true,
+    },
+    {
+      src: budgets,
+      alt: "Budgets screen with an envelope per category and how much of each is spent",
+      caption: "Budgets in 50/30/20 envelopes",
+    },
+    {
+      src: month,
+      alt: "Month breakdown: a bar splits the income into fixed expenses, card and loan payments, budget and unassigned money",
+      caption: "Where next month's income goes",
+    },
+    {
+      src: debts,
+      alt: "Debts screen with the total owed, progress, the debt-free date and the order of the plan",
+      caption: "Debts, with progress and a debt-free date",
+    },
+    {
+      src: goals,
+      alt: "Savings goals screen with three goals, their progress and the net worth",
+      caption: "Savings goals and net worth",
+    },
+  ]}
+/>
+
+The layout is mobile-first, so a movement can be recorded right where it happens. On a phone, the sidebar becomes a bottom bar with the record button in the middle.
+
+<Gallery
+  title="On a phone"
+  columns={1}
+  shots={[
+    {
+      src: phones,
+      alt: "Three phones showing the home, planning and debts screens",
+      caption: "Home, planning and debts at phone size",
+    },
+  ]}
+/>
 
 ## Stack
 
@@ -243,9 +302,9 @@ The balance of each account is the sum of its entries, so a transfer can never l
 
 ## Planning ahead
 
-Most of the work in November went into answering one question before money moves: will this leave me short? Recurring items, such as salary, rent, cards and subscriptions, are stored as rules, and the app records each one on its date or lets you record it early. From those rules and the current balances, `packages/core` projects every account day by day for the next 60 days.
+Most of the work in November went into answering one question before money moves: will this leave me short? Recurring items, such as salary, rent, cards and subscriptions, are stored as rules, and the app records each one on its date or lets you record it early. From those rules and the current balances, `packages/core` projects the money available day by day for the next 60 days.
 
-The projection keeps a cushion, by default 10% of the month's fixed expenses, and warns when a balance would drop below it or go into overdraft. Credit card payments show up on their due dates, and the planning page breaks each month down by income, fixed costs and what's left.
+The projection keeps a cushion, by default 10% of the month's fixed expenses, and shows the lowest point along the way. A switch adds card and loan payments on their due dates and the budget's day-to-day spending. The planning page also breaks each month down by income, fixed costs and what's left.
 
 <Flow
   title="How “Can I afford it?” decides"
@@ -261,7 +320,7 @@ The projection keeps a cushion, by default 10% of the month's fixed expenses, an
     },
     {
       title: "Check the cushion",
-      text: "From the first payment on, every balance has to stay above the cushion.",
+      text: "From the first payment on, the money available has to stay above the cushion.",
     },
     {
       title: "Verdict",
@@ -272,18 +331,78 @@ The projection keeps a cushion, by default 10% of the month's fixed expenses, an
 
 When the answer is "wait", the simulator suggests the first day that works and the fewest installments that would fit today. The chart draws the projection with the purchase as a dashed line, and the budget card shows how much of the category's envelope it would use.
 
+<Clip
+  title="Trying a purchase before making it"
+  subtitle="A laptop bought today would break the cushion. After payday on January 1, it fits."
+  src={affordClip}
+  poster={affordPoster}
+  label="Screen recording: typing a 3,200,000 peso laptop into the Can I afford it? dialog, which answers Better wait, and then the projection chart with the purchase as a dashed line"
+/>
+
+<Gallery
+  columns={1}
+  title="The projection with the purchase on it"
+  subtitle="The dashed red line is the same 60 days with the laptop included. It starts below the cushion and recovers on payday."
+  shots={[
+    {
+      src: projection,
+      alt: "Chart of the next 60 days: the projected balance, a dashed line with the purchase, and the cushion as a horizontal line",
+    },
+  ]}
+/>
+
 Around the projection there are smaller tools that came from using the app with real numbers:
 
 - **Budgets** with 50/30/20 envelopes, and moving money between envelopes with a history of each move.
 - **Savings goals** that can hold real money in an account or just earmark it.
 - **Payslips** that break a salary deposit into earnings and deductions, and check that they add up to what arrived.
 - **Expense details**, to split a supermarket receipt into items with quantities and unit prices.
-- **A debt plan** with a payoff order, progress per debt and a calendar of upcoming payments.
 - **Account terms**: card interest, fees, insurance and the 4×1000 tax on Colombian bank transfers, so costs show up before they're charged.
+
+## Getting out of debt
+
+The debt plan uses the same day-by-day simulation, this time over years. It adds each debt's interest, pays the minimums on their due days, and works out how much extra it can send without touching the cushion. The user picks the order, and the plan gives the date each debt ends and how much interest is left to pay.
+
+<Flow
+  title="How the plan splits the money"
+  subtitle="Run for every day until the last debt is paid off."
+  steps={[
+    {
+      title: "Pay the minimums",
+      text: "Each debt gets its minimum on its due day, after a month of interest is added.",
+    },
+    {
+      title: "Wait for income",
+      text: "Extra payments happen today or on days when money comes in.",
+    },
+    {
+      title: "Look 62 days ahead",
+      text: "Whatever stays above the cushion at the lowest point is free to use.",
+    },
+    {
+      title: "Pay in order",
+      text: "It goes to the first debt that accepts early payments, then to the next.",
+    },
+  ]}
+/>
+
+<Gallery
+  columns={1}
+  title="The payment calendar"
+  subtitle="Each number is a debt's place in the plan. Orange marks extra payments, dark marks minimums."
+  shots={[
+    {
+      src: calendar,
+      alt: "January 2027 calendar with two extra payments on day 1 and a minimum payment on day 8, listed by day on the right",
+    },
+  ]}
+/>
+
+The results are calculations from the user's own data, and the screen says they aren't financial advice.
 
 ## Optional AI
 
-Each user decides whether to use AI. The API checks, in order, whether the user turned AI off, whether they have an active key of their own, and whether the instance has a shared key. If none applies, AI features show as locked, with an explanation and a link to settings, instead of disappearing.
+Each user decides whether to use AI. The API checks, in order, whether the user turned AI off, whether they have an active key of their own, and whether the instance has a shared key. If none applies, the API rejects the request with its own error code, so the interface can show the feature locked, with the reason and a link to settings.
 
 <Flow
   title="How the API decides whether AI is available"
@@ -300,12 +419,26 @@ Each user decides whether to use AI. The API checks, in order, whether the user 
     },
     {
       title: "Unavailable",
-      text: "Show the feature locked, with the reason and a link to settings.",
+      text: "The API answers with its own error code, so the interface can explain why.",
     },
   ]}
 />
 
-Keys are encrypted with AES-256-GCM, tested with a real call before they're saved, and never sent back to the browser apart from their last four characters. The "Can I afford it?" simulator and the projection work on rules alone, and AI will only ever explain a result, so the numbers always come from code. In tests, a fake provider gives deterministic answers, so no test ever calls a real AI API.
+Keys are encrypted with AES-256-GCM, tested with a real call before they're saved, and never sent back to the browser apart from their last four characters. The first AI endpoint turns a sentence into a movement; the screens that use AI are still to come. The simulator, the projection and the debt plan work on rules alone, and AI will only ever explain a result, so the numbers always come from code. In tests, a fake provider gives deterministic answers, so no test ever calls a real AI API.
+
+## Problems I had to solve
+
+### CI that failed at random
+
+The web checks kept failing in CI and passing on my machine, even from a clean clone. There were two causes. Turborepo ran the type check and the build at the same time, and both regenerate the translation files, so the type check sometimes read them half-written. Now the check waits for the build. The translation plugins were also downloaded from a CDN on every fresh checkout, and a failed download broke the messages; my machine hid it with a cache. They're regular dependencies now.
+
+### An error only the production build caught
+
+A component imported a value from a server-only module. The type check accepted it, and the production build didn't. It showed up because the end-to-end tests build the same Docker images that get deployed.
+
+### A payment the app didn't know about
+
+The debt plan only counts payments recorded in SaveSphere. If a card's minimum was paid from the bank's own app, the plan kept asking for it. Now a payment can be marked as made outside the app. The plan and the projection both skip that due date, and no account balance changes, because no movement was recorded.
 
 ## Testing
 
@@ -318,11 +451,11 @@ Keys are encrypted with AES-256-GCM, tested with a real call before they're save
 
 <BarChart
   title="Test files by level"
-  subtitle="Up from 30 on November 2."
-  source="SaveSphere repository, December 2026"
+  subtitle="74 in total, up from 30 on November 2."
+  source="SaveSphere repository, December 21, 2026"
   headers={["Level", "Test files"]}
   rows={[
-    { label: "Unit", value: 38 },
+    { label: "Unit", value: 43 },
     { label: "API integration", value: 13 },
     { label: "End-to-end", value: 10 },
     { label: "Component", value: 8 },
@@ -331,7 +464,7 @@ Keys are encrypted with AES-256-GCM, tested with a real call before they're save
 
 ## What works and what's next
 
-Since the restart, 40 pull requests have been merged and the app covers the full loop: recording movements, planning ahead and checking what each account costs. I use it for my own money, which is where most of the features above came from. It works in English and Spanish, with the currency, region and time zone set per user.
+Since the restart, 47 pull requests have been merged, dependency updates included, and the app covers the full loop: recording movements, planning ahead and checking what each account costs. I use it for my own money, which is where most of the features above came from. It works in English and Spanish, with the currency, region and time zone set per user.
 
 <Timeline
   title="Progress since the restart"
@@ -368,9 +501,9 @@ Since the restart, 40 pull requests have been merged and the app covers the full
       text: "The 60-day projection, the purchase simulator, editable movements and payslips.",
     },
     {
-      date: "Dec 2, 2026",
+      date: "Dec 3, 2026",
       title: "Debts",
-      text: "A payoff plan with progress and a calendar of payments, and moving money between budget envelopes.",
+      text: "A payoff plan with progress and a payment calendar, a breakdown of each month, and moving money between budget envelopes.",
     },
   ]}
 />
